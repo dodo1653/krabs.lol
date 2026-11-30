@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- krabs image posts, 1600 x 900, in the format of the Tacit / Amend set (same photos, new captions), retuned to the ember theme of
+     mark v4: near-black, ember red-orange, crisp white. ?i=0..8. Photos: Pixabay (photos/CREDITS.txt). Covers: site/img/art. -->
+<style>
+@font-face{font-family:G;src:url(../../site/fonts/Geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:GM;src:url(../../site/fonts/GeistMono.woff2) format('woff2');font-weight:100 900}
+:root{--ember:#e5482b;--hot:#ff5a24;--bg:#0a0807;--panel:#120e0d;--line:rgba(255,255,255,.08);--mute:#a59c96}
+*{margin:0;box-sizing:border-box}
+html,body{width:1600px;height:900px;overflow:hidden;background:var(--bg);font-family:G,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.f{position:absolute;inset:0}canvas{position:absolute;inset:0;width:1600px;height:900px}
+.lock{display:flex;align-items:center;gap:12px;font:700 38px/1 G;letter-spacing:-.05em;color:#fff}
+.lock img{width:46px;height:46px;border-radius:50%;mix-blend-mode:screen}
+.h{font-weight:700;letter-spacing:-.045em;line-height:1.02}.h em{font-style:normal;color:var(--hot)}
+.s{color:var(--mute);font-size:28px;margin-top:16px;letter-spacing:-.015em;line-height:1.35}
+/* A: zoom-blurred photo, one centred line */
+.a-line{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:72px;letter-spacing:-.045em;text-shadow:0 2px 40px #000a}
+.a-lock{position:absolute;left:64px;bottom:56px}
+/* B: photo above a dark band */
+.b-photo{position:absolute;left:0;top:0;width:1600px;height:590px;object-fit:cover;filter:saturate(.75) contrast(1.05)}
+.b-band{position:absolute;left:0;right:0;bottom:0;height:310px;background:var(--bg);border-top:2px solid var(--ember);padding:0 72px;display:flex;align-items:center;justify-content:space-between}
+/* C: split */
+.c-left{position:absolute;left:0;top:0;bottom:0;width:700px;background:var(--bg);padding:72px;display:flex;flex-direction:column;justify-content:center}
+.c-photo{position:absolute;right:0;top:0;width:900px;height:900px;object-fit:cover;filter:saturate(.75) contrast(1.05)}
+.c-lock{position:absolute;left:72px;bottom:64px}
+/* D: a product card on the ember dark */
+.d-bg{position:absolute;inset:0;background:radial-gradient(60% 70% at 78% 50%,rgba(190,52,18,.32),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(120,30,10,.3),transparent 70%),var(--bg)}
+.d-left{position:absolute;left:72px;top:0;bottom:0;width:580px;display:flex;flex-direction:column;justify-content:center}
+.card{position:absolute;right:72px;top:50%;transform:translateY(-50%);width:760px;background:var(--panel);border-radius:26px;box-shadow:0 40px 90px -30px #000,0 0 0 1px rgba(255,90,36,.22);overflow:hidden}
+.card .top{display:flex;align-items:center;gap:12px;padding:24px 34px;border-bottom:1px solid var(--line);font-size:22px;color:var(--mute)}.card .top i{width:11px;height:11px;border-radius:50%;background:var(--ember)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:0 34px;height:78px;font-size:26px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row span{color:var(--mute)}.row b{font-weight:600}.row b.hl{color:var(--hot)}
+.d-lock{position:absolute;left:72px;bottom:64px}
+/* E: covers / route */
+.e{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.covers{display:grid;grid-template-columns:repeat(5,170px);gap:22px}
+.cv{position:relative;width:170px;height:170px;border-radius:30px;background:#1b0d09;box-shadow:0 0 0 2px rgba(255,90,36,.28),0 30px 60px -24px #000}
+.cv i{position:absolute;inset:14px;border-radius:18px;background:center/cover}
+.cv b{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:var(--bg);border:1px solid rgba(255,90,36,.4);font:600 17px G;white-space:nowrap}
+.route{display:flex;align-items:center;gap:22px;padding:30px 40px;border-radius:26px;background:var(--panel);box-shadow:0 0 0 1px rgba(255,90,36,.22),0 40px 90px -30px #000}
+.route .n{display:flex;align-items:center;gap:14px;height:76px;padding:0 26px 0 10px;border-radius:99px;background:#1c1513;font:700 34px G;letter-spacing:-.03em}
+.route .n i{width:56px;height:56px;border-radius:50%;background:center/cover}.route .n i.sol{background:linear-gradient(135deg,#9945ff,#14f195)}
+.route .ar{font:400 40px GM;color:var(--hot)}
+.e-lock{position:absolute;left:72px;bottom:64px}
+</style></head>
+<body>
+<div class="f" id="root"></div>
+<script>
+const LOCK = () => `<div class="lock"><img src="../../site/img/mark-v4.png" alt="">krabs</div>`
+const P = (f) => `photos/${f}.jpg`, ART = (f) => `../../site/img/art/${f}.png`
+const POSTS = [
+  { t: 'A', img: 'city', line: 'Every coin can be featured.', fx: [.5, .45], k: .085 },
+  { t: 'A', img: 'blurred', line: 'Every buy buys the artist first.', fx: [.62, .5], k: .13 },
+  { t: 'B', img: 'broadway', h: 'Pick any coin. Launch yours <em>featuring</em> it.', s: 'On Meteora, a new coin can pair with any token. Not just SOL.', pos: '50% 40%' },
+  { t: 'E', kind: 'covers', h: 'Any coin can be the artist.' },
+  { t: 'E', kind: 'route', h: 'One buy. Two coins.' },
+  { t: 'D', h: 'Fees split at launch.', s: 'Every track, the same three ways.', top: 'Every track', rows: [['Royalties to you', '50%'], ['Buys the artist and burns it', '30%', 'hl'], ['Buys $KRABS', '20%'], ['Release fee', '0.05 SOL, all of it buys $KRABS']] },
+  { t: 'D', h: 'What a tracker sees.', s: 'Every release comes from a new wallet with no past.', top: 'What a tracker sees', rows: [['Dev', 'a wallet with no past'], ['Funded by', 'Privacy Rings'], ['Dev holds', '0%'], ['Past launches', '0'], ['Who released it', 'nobody you can see', 'hl']] },
+  { t: 'C', img: 'prague', h: 'A new shell for every release.', s: 'Like a hermit crab: a fresh wallet, used once, left empty.', pos: '45% 50%' },
+  { t: 'A', img: 'warsaw', line: 'No trail back to you.', fx: [.55, .55], k: .11 },
+]
+function zoomBlur(src, fx, k, dark) {
+  return new Promise((ok) => { const im = new Image(); im.onload = () => {
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 900; const g = c.getContext('2d')
+    const s = Math.max(1600 / im.width, 900 / im.height), w = im.width * s, h = im.height * s, cx = 1600 * fx[0], cy = 900 * fx[1]
+    const draw = (z, a) => { g.globalAlpha = a; g.drawImage(im, cx - (cx - (800 - w / 2)) * z, cy - (cy - (450 - h / 2)) * z, w * z, h * z) }
+    draw(1, 1); const N = 36; for (let i = 1; i <= N; i++) draw(1 + k * i / N, 1 / (i + 1))
+    const sharp = document.createElement('canvas'); sharp.width = 1600; sharp.height = 900; const sg = sharp.getContext('2d')
+    sg.drawImage(im, 800 - w / 2, 450 - h / 2, w, h); sg.globalCompositeOperation = 'destination-in'
+    const rg = sg.createRadialGradient(cx, cy, 120, cx, cy, 620); rg.addColorStop(0, '#000f'); rg.addColorStop(1, '#0000'); sg.fillStyle = rg; sg.fillRect(0, 0, 1600, 900)
+    g.globalAlpha = .8; g.drawImage(sharp, 0, 0); g.globalAlpha = 1
+    g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, 1600, 900); g.globalCompositeOperation = 'source-over'
+    g.fillStyle = `rgba(10,6,5,${dark})`; g.fillRect(0, 0, 1600, 900)
+    g.fillStyle = 'rgba(150,40,14,.16)'; g.fillRect(0, 0, 1600, 900)
+    const vg = g.createRadialGradient(800, 450, 300, 800, 450, 1000); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000a'); g.fillStyle = vg; g.fillRect(0, 0, 1600, 900)
+    ok(c) }; im.src = src })
+}
+async function render(i) {
+  const p = POSTS[i], r = document.getElementById('root')
+  if (p.t === 'A') { const c = await zoomBlur(P(p.img), p.fx, p.k, .4); r.appendChild(c); r.insertAdjacentHTML('beforeend', `<div class="a-line">${p.line}</div><div class="a-lock">${LOCK()}</div>`) }
+  if (p.t === 'B') r.innerHTML = `<img class="b-photo" src="${P(p.img)}" style="object-position:${p.pos}"><div class="b-band"><div><div class="h" style="font-size:66px">${p.h}</div><div class="s">${p.s}</div></div>${LOCK()}</div>`
+  if (p.t === 'C') r.innerHTML = `<img class="c-photo" src="${P(p.img)}" style="object-position:${p.pos}"><div class="c-left"><div class="h" style="font-size:74px">${p.h}</div><div class="s">${p.s}</div></div><div class="c-lock">${LOCK()}</div>`
+  if (p.t === 'D') r.innerHTML = `<div class="d-bg"></div><div class="d-left"><div class="h" style="font-size:76px">${p.h}</div><div class="s">${p.s}</div></div><div class="card"><div class="top"><i></i>${p.top}</div>${p.rows.map(([a, b, cls]) => `<div class="row"><span>${a}</span><b class="${cls || ''}">${b}</b></div>`).join('')}</div><div class="d-lock">${LOCK()}</div>`
+  if (p.t === 'E' && p.kind === 'covers') r.innerHTML = `<div class="d-bg"></div><div class="e"><div class="h" style="font-size:70px;position:relative">${p.h}</div><div class="covers">${['wif', 'bonk', 'popcat', 'goat', 'pnut'].map((f) => `<div class="cv"><i style="background-image:url(${ART(f)})"></i><b>feat. $${f.toUpperCase()}</b></div>`).join('')}</div></div><div class="e-lock">${LOCK()}</div>`
+  if (p.t === 'E' && p.kind === 'route') r.innerHTML = `<div class="d-bg"></div><div class="e"><div class="h" style="font-size:70px;position:relative">${p.h}</div><div class="route"><span class="n"><i class="sol"></i>SOL</span><span class="ar">→</span><span class="n"><i style="background-image:url(${ART('wif')})"></i>$WIF</span><span class="ar">→</span><span class="n"><i style="background-image:url(../../site/img/mark-v4.png)"></i>your coin</span></div><div class="s" style="position:relative">Every buy of your coin buys the coin it features first.</div></div><div class="e-lock">${LOCK()}</div>`
+  await document.fonts.ready; await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((o) => (im.onload = im.onerror = o)))))
+  window.READY = true
+}
+render(+new URLSearchParams(location.search).get('i') || 0)
+</script>
+</body></html>

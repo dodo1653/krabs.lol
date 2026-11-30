@@ -1,0 +1,107 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>krabs film</title>
+<style>
+@font-face{font-family:I;src:url(/_film/Inter.ttf);font-weight:100 900}
+:root{--ember:#e5482b;--ink:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070505;font-family:I,sans-serif}
+.layer{position:absolute;inset:0;display:none}
+.glow{position:absolute;inset:0;background:radial-gradient(50% 45% at 50% 45%,rgba(190,52,18,.38),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(130,30,10,.35),transparent 70%)}
+/* A: the covers */
+#covF{position:absolute;left:50%;top:44%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:44px;background:#1b0d09;box-shadow:0 0 0 2px rgba(255,90,36,.35),0 60px 120px -30px #000,0 0 120px rgba(229,72,43,.35)}
+#cov{position:absolute;inset:26px;border-radius:26px;background:center/cover}
+#tick{position:absolute;left:0;right:0;top:calc(44% + 270px);text-align:center;color:#fff;font:800 96px/1 I;letter-spacing:-.05em}
+#tick em{font-style:normal;color:var(--ember)}
+#headA{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font:800 132px/1.02 I;letter-spacing:-.055em}
+#headA img{width:.9em;height:.9em;vertical-align:-.12em;mix-blend-mode:screen;border-radius:50%}
+.car{display:inline-block;width:8px;height:.8em;background:var(--ember);margin-left:10px;vertical-align:-.06em}
+/* B, D: the real site */
+#cam{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 45%}
+#ui{position:absolute;left:0;top:0;width:1440px;height:1000px;border:0;border-radius:20px;box-shadow:0 60px 140px #000d,0 0 0 1px rgba(255,90,36,.25);background:#0a0807;will-change:transform}
+#cap{position:absolute;left:120px;bottom:120px;font:700 54px/1 I;letter-spacing:-.04em;color:#fff;background:var(--ember);padding:14px 22px 16px;border-radius:12px;opacity:0;white-space:nowrap}
+#url{position:absolute;left:0;right:0;bottom:56px;text-align:center;font:700 40px I;letter-spacing:-.03em;color:#fff;opacity:0}
+/* C: what a tracker sees */
+#seen{position:absolute;left:50%;top:47%;width:880px;transform:translate(-50%,-50%);background:#0e0a09;border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:38px 42px;box-shadow:0 60px 120px -30px #000,0 0 0 1px rgba(255,90,36,.18)}
+#seen .h{display:flex;align-items:center;gap:12px;font:600 26px I;color:#a59c96}#seen .h i{width:12px;height:12px;border-radius:50%;background:var(--ember)}
+#seen dl{margin-top:26px;display:grid;gap:2px}
+#seen .r{display:flex;justify-content:space-between;padding:20px 0;border-top:1px solid rgba(255,255,255,.08);font:500 34px I;color:#a59c96;opacity:0}
+#seen .r b{color:#fff;font-weight:700}
+#seenCap{position:absolute;left:0;right:0;top:calc(47% + 290px);text-align:center;font:800 64px I;letter-spacing:-.045em;color:#fff;opacity:0}
+#grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:overlay;opacity:.12;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 55%,#000a 100%);pointer-events:none}
+#flash{position:absolute;inset:0;background:#ff5a24;opacity:0;mix-blend-mode:screen;pointer-events:none}
+</style></head><body>
+<div class="glow"></div>
+<div class="layer" id="A"><div id="covF"><div id="cov"></div></div><div id="tick"></div><div id="headA"></div></div>
+<div class="layer" id="B"><div id="cam"><iframe id="ui" scrolling="no"></iframe></div><div id="cap"></div><div id="url">krabs.lol</div></div>
+<div class="layer" id="C"><div id="seen"><div class="h"><i></i>What a tracker sees</div><dl><div class="r"><span>Dev</span><b>7xQ2…9fKa · no past</b></div><div class="r"><span>Funded by</span><b>Privacy Rings</b></div><div class="r"><span>Past launches</span><b>0</b></div><div class="r"><span>Who released it</span><b>—</b></div></dl></div><div id="seenCap">No trail back to you.</div></div>
+<canvas id="grain" width="960" height="540"></canvas><div id="vig"></div><div id="flash"></div>
+<script>
+const $ = (id) => document.getElementById(id), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k
+const ease = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), eout = (k) => 1 - Math.pow(1 - clamp(k), 3)
+const COV = [['wif', 'WIF'], ['bonk', 'BONK'], ['popcat', 'POPCAT'], ['goat', 'GOAT'], ['trump', 'TRUMP'], ['pnut', 'PNUT'], ['mew', 'MEW'], ['fartcoin', 'FARTCOIN']]
+const show = (id) => ['A', 'B', 'C'].forEach((x) => ($(x).style.display = x === id ? 'block' : 'none'))
+const typed = (s, k) => s.slice(0, Math.floor(s.length * clamp(k)))
+let doc = null, page = '', loading = null
+function load(src) {                           // the real site in the iframe, waited on until its scripts have drawn
+  if (page === src) return loading; page = src
+  return (loading = new Promise((ok) => { const f = $('ui'); f.onload = () => setTimeout(() => { doc = f.contentDocument; ok() }, 1200); f.src = src }))
+}
+const q = (s) => doc && doc.querySelector(s)
+const centerOf = (s) => { const el = q(s); if (!el) return [720, 500]; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }
+function cam(fs, rx, ry, rz, sc, op = 1) {
+  const [fx, fy] = fs, ui = $('ui'); ui.style.transformOrigin = `${fx}px ${fy}px`
+  ui.style.transform = `translate(${960 - fx}px,${520 - fy}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc})`; ui.style.opacity = op
+}
+function caption(t, a, b, txt) { const c = $('cap'); if (t >= a && t < b) { const k1 = eout((t - a) / .22), k2 = clamp((b - t) / .18); c.textContent = txt; c.style.opacity = Math.min(k1, k2); c.style.clipPath = `inset(0 ${(1 - k1) * 100}% 0 0)` } }
+const G = $('grain').getContext('2d'), tiles = []
+for (let n = 0; n < 6; n++) { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const x = c.getContext('2d'), d = x.createImageData(960, 540); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 190; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); tiles.push(c) }
+const imgs = {}; const img = (u) => imgs[u] || (imgs[u] = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(i); i.src = u }))
+
+window.renderFrame = async (t) => {
+  const fr = Math.round(t * 30); G.drawImage(tiles[fr % 6], 0, 0)
+  $('flash').style.opacity = 0; $('cap').style.opacity = 0; $('url').style.opacity = 0
+  if (t < 3.0) {                                                     // A: every coin
+    show('A')
+    if (t < 1.9) {
+      const i = Math.min(COV.length - 1, Math.floor(t / .235)), [f, s] = COV[i], u = `/img/art/${f}.png`; await img(u)
+      $('cov').style.backgroundImage = `url(${u})`; $('tick').innerHTML = `<em>$</em>${s}`; $('covF').style.display = $('tick').style.display = ''; $('headA').innerHTML = ''
+      const k = (t % .235) / .235; $('covF').style.transform = `scale(${lerp(1.04, 1, eout(k * 3))})`
+      if (k < .14) $('flash').style.opacity = .1
+    } else {
+      $('covF').style.display = $('tick').style.display = 'none'
+      const full = 'Every coin can|be @ featured.', k = clamp((t - 1.95) / .75), n = Math.floor(full.length * k)
+      let s = full.slice(0, n).replace('|', '<br>').replace('@', '<img src="/_film/mark-v4.png">')
+      $('headA').innerHTML = s + (k < 1 || Math.floor(t * 3) % 2 ? '<span class="car"></span>' : '')
+    }
+    return
+  }
+  if (t < 7.0) {                                                     // B: the real release page
+    show('B'); await load('/app/release?artist=WIF')
+    const title = typed('Moon Song', (t - 4.55) / .5), sym = typed('MOON', (t - 5.15) / .3)
+    if (q('#title').value !== title) { q('#title').value = title; q('#title').dispatchEvent(new Event('input', { bubbles: true })) }
+    if (q('#sym').value !== sym) { q('#sym').value = sym; q('#sym').dispatchEvent(new Event('input', { bubbles: true })) }
+    const go = q('#go'); go.disabled = false; go.textContent = 'Release'
+    const k = (t - 3.0) / 4.0, A1 = centerOf('#chosen'), B1 = centerOf('#title'), C1 = centerOf('#pvr')
+    let f = A1; if (t > 4.3) f = [lerp(A1[0], B1[0], ease((t - 4.3) / .5)), lerp(A1[1], B1[1], ease((t - 4.3) / .5))]; if (t > 5.6) f = [lerp(B1[0], C1[0], ease((t - 5.6) / .6)), lerp(B1[1], C1[1], ease((t - 5.6) / .6))]
+    cam(f, lerp(20, 8, ease(k * 1.4)), lerp(-22, -10, ease(k * 1.4)), lerp(4, 1, ease(k)), (t < 5.6 ? lerp(1.2, 1.55, ease(k * 1.6)) : lerp(1.55, 2.1, ease((t - 5.6) / .9))), eout((t - 3) / .25))
+    caption(t, 3.2, 4.3, 'Pick any coin.'); caption(t, 4.4, 5.6, 'Launch yours featuring it.'); caption(t, 5.7, 6.95, 'Every buy buys it first.')
+    if (t < 3.04) $('flash').style.opacity = .12
+    return
+  }
+  if (t < 8.6) {                                                     // C: no trail
+    show('C'); const rows = document.querySelectorAll('#seen .r')
+    rows.forEach((r, i) => { const k = eout((t - 7.1 - i * .16) / .25); r.style.opacity = k; r.style.transform = `translateY(${(1 - k) * 12}px)` })
+    $('seenCap').style.opacity = eout((t - 7.85) / .3); $('seen').style.transform = `translate(-50%,-50%) scale(${lerp(.96, 1.02, (t - 7) / 1.6)})`
+    if (t < 7.04) $('flash').style.opacity = .12
+    return
+  }
+  show('B'); await load('/')                                         // D: the home page, then the URL
+  if (doc) { doc.querySelectorAll('.rv,.cb').forEach((e) => e.classList.add('in')) }
+  const k = (t - 8.6) / 1.4; cam(centerOf('h1'), lerp(10, 2, ease(k)), lerp(-8, 0, ease(k)), 0, lerp(1.25, 1.12, ease(k)), eout((t - 8.6) / .2))
+  $('url').style.opacity = eout((t - 9.1) / .3)
+  if (t < 8.64) $('flash').style.opacity = .12
+}
+;(async () => { await document.fonts.load('800 100px I'); for (const [f] of COV) await img(`/img/art/${f}.png`); await img('/_film/mark-v4.png'); await load('/app/release?artist=WIF'); window.READY = true })()
+</script>
+</body></html>

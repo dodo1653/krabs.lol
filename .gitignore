@@ -4,3 +4,8 @@ node_modules/
 film/fr/
 *.log
 site/markcheck.html
+film2/frames/
+film2/peek/
+film2/chk/
+film2/*.log
+posts/img/out/

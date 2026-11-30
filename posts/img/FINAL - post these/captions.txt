@@ -1,0 +1,51 @@
+--- 01-every-coin-can-be-featured.png (141/280)
+Every coin can be featured.
+
+Launch a coin on Meteora featuring any coin you pick. Every buy of yours buys it first.
+
+krabs.lol
+
+--- 02-every-buy-buys-the-artist-first.png (132/280)
+Every buy buys the artist first.
+
+Your coin trades against the coin it features, so every play of your track is a buy of the artist.
+
+--- 03-pick-any-coin.png (104/280)
+Pick any coin. Launch yours featuring it.
+
+On Meteora, a new coin can pair with any token. Not just SOL.
+
+--- 04-any-coin-can-be-the-artist.png (87/280)
+Any coin can be the artist.
+
+$WIF, $BONK, $POPCAT, $GOAT, $PNUT, or anything with a CA.
+
+--- 05-one-buy-two-coins.png (80/280)
+One buy. Two coins.
+
+SOL into the artist, the artist into your coin. Every time.
+
+--- 06-fees-split-at-launch.png (118/280)
+Fees split at launch.
+
+50% to you. 30% buys the artist and burns it. 20% buys $KRABS. The release fee buys $KRABS too.
+
+--- 07-what-a-tracker-sees.png (144/280)
+What a tracker sees when you release on krabs:
+
+a wallet with no past, funded through Privacy Rings, holding nothing.
+
+What it doesn't see: you.
+
+--- 08-a-new-shell-for-every-release.png (90/280)
+A new shell for every release.
+
+Like a hermit crab: a fresh wallet, used once, left empty.
+
+--- 09-no-trail-back-to-you.png (107/280)
+No trail back to you.
+
+Every coin can be featured. Nobody can see who featured it.
+
+krabs.lol
+
