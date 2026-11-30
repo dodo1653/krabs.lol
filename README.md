@@ -2,7 +2,7 @@
 
 **Every coin can be featured.**
 
-pump.fun now pairs new coins with any token, not just SOL. krabs launches your coin paired with any coin you pick, so every buy of yours buys it first. A new coin is a track, the coin it pairs with is the artist it features, and a buy is a play.
+On Meteora a new coin can pair with any token, not just SOL. krabs launches your coin on Meteora, paired with any coin you pick, so every buy of yours buys it first. A new coin is a track, the coin it pairs with is the artist it features, and a buy is a play.
 
 Live: **https://krabs.lol**
 
@@ -35,7 +35,7 @@ The claws come from `brand/claw_rib.html` and `brand/claw.html`; `tools/` holds 
 | <img src="docs/site-home.jpg" width="440"> | <img src="docs/site-app.jpg" width="440"> |
 
 - `site/index.html`: the landing (coin covers drifting as record sleeves, the mascot in the headline, the waitlist).
-- `site/app.html`: the app (charts by plays, live plays tape, a now-playing bar, release a track). It currently shows sample tracks until real releases start; the artists and their market caps are real pump.fun coins.
+- `site/app.html`: the app (charts by plays, live plays tape, a now-playing bar, release a track). It currently shows sample tracks until real releases start; the artists and their market caps are real Solana coins.
 - `site/api/notify.js`: the waitlist (needs `LIST_TOKEN` on the server).
 
 ## Launch film
@@ -57,4 +57,4 @@ tools/   work renders, previews and checks
 docs/    screenshots for this page
 ```
 
-Independent. Not affiliated with pump.fun.
+Independent. Not affiliated with Meteora.

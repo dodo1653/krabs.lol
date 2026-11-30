@@ -39,7 +39,7 @@ const views = {
         <div class="row"><a class="btn w" href="/app/t/${f.id}">Open track</a><a class="btn g" href="/app/release">Release your own</a></div></div>
       <div class="stats">
         <div class="stat"><span>Tracks released</span><b>${D.tracks.length}</b><em>Every one paired with the coin it features</em></div>
-        <div class="stat"><span>Artists featured</span><b>${new Set(D.tracks.map((t) => t.artist)).size}</b><em>Any pump.fun coin can be one</em></div>
+        <div class="stat"><span>Artists featured</span><b>${new Set(D.tracks.map((t) => t.artist)).size}</b><em>Any Solana coin can be one</em></div>
         <div class="stat"><span>Bought for artists, 24h</span><b>${D.totals.artistSol} SOL</b><em>Every play buys the artist first</em></div>
         <div class="stat"><span>Royalties burned, 24h</span><b>${fmt(D.totals.burnUsd)}</b><em>30% of every track's fees</em></div>
       </div></section>
@@ -48,7 +48,7 @@ const views = {
         <section class="sec"><div class="sh"><h3>Top artists</h3><p>The coins featured most.</p><a href="/app/artists">All artists →</a></div><div class="artists">${D.artists.slice(0, 6).map(art).join('')}</div></section>
       </div>${activity()}</div>`
   },
-  artists() { return `${prevNote()}<div class="sh"><h3>Artists</h3><p>Any pump.fun coin can be featured. Every play of a track buys its artist first.</p></div><div class="artists">${D.artists.map(art).join('')}</div>` },
+  artists() { return `${prevNote()}<div class="sh"><h3>Artists</h3><p>Any Solana coin can be featured. Every play of a track buys its artist first.</p></div><div class="artists">${D.artists.map(art).join('')}</div>` },
   new() {
     const nw = D.tracks.slice().sort((a, b) => b.created - a.created)
     return `${prevNote()}<div class="sh"><h3>New releases</h3><p>Newest first.</p></div><div class="grid">${nw.map(rel).join('')}</div>`
@@ -76,13 +76,13 @@ const views = {
     const ts = D.tracks.filter((t) => t.artist === a.sym).sort((x, y) => y.plays24 - x.plays24)
     return `${prevNote()}<div class="thead"><i class="big round" style="background-image:url('${a.img}')"></i><div><small>Artist</small><h1>$${a.sym}</h1>
       <div class="meta"><span>${a.name}</span><span>Market cap <b>${fmt(a.mc)}</b></span><span>Featured on <b>${ts.length}</b> tracks</span><span class="mono">${a.mint.slice(0, 4)}…${a.mint.slice(-4)}</span></div>
-      <div style="margin-top:16px;display:flex;gap:10px"><a class="btn hot" href="/app/release?artist=${a.sym}">Feature $${a.sym}</a><a class="btn" href="https://pump.fun/coin/${a.mint}" target="_blank" rel="noopener">View on pump.fun</a></div></div></div>
+      <div style="margin-top:16px;display:flex;gap:10px"><a class="btn hot" href="/app/release?artist=${a.sym}">Feature $${a.sym}</a><a class="btn" href="https://dexscreener.com/solana/${a.mint}" target="_blank" rel="noopener">View chart</a></div></div></div>
       <section class="sec"><div class="sh"><h3>Tracks featuring $${a.sym}</h3><p>Every play of these buys $${a.sym} first.</p></div>${ts.length ? `<div class="chart">${head}${ts.map(row).join('')}</div>` : '<div class="box"><p class="fine">No tracks feature this coin yet. Be the first.</p></div>'}</section>`
   },
   release() {
     const pick = new URLSearchParams(location.search).get('artist') || 'WIF', a = D.artists.find((x) => x.sym === pick) || D.artists[0]
     return `<div class="release"><div>
-      <h1>Release a track</h1><p class="lede">Your coin launches on pump.fun featuring the coin you pick. It trades against that coin, so every play of yours buys it first.</p>
+      <h1>Release a track</h1><p class="lede">Your coin launches on Meteora featuring the coin you pick. It trades against that coin, so every play of yours buys it first.</p>
       <div class="fld"><span>Featuring</span><div class="pickart"><div class="chosen" id="chosen" data-sym="${a.sym}"><i style="background-image:url('${a.img}')"></i><div><b>$${a.sym}</b><br><span>${a.name} · ${fmt(a.mc)}</span></div><em>Change</em></div><div class="pop" id="pop" hidden><input id="pq" placeholder="Search artists or paste a CA"><div id="plist"></div></div></div></div>
       <label class="drop" for="file"><i id="cvp">+</i><div><b>Cover art</b><p>Square image, under 2 MB. It's your coin's picture.</p></div></label><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
       <div class="two"><label class="fld"><span>Track title</span><input id="title" maxlength="28" placeholder="Good Morning"></label><label class="fld"><span>Ticker</span><input id="sym" maxlength="10" placeholder="GM"></label></div>
