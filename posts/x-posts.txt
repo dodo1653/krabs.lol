@@ -1,61 +1,55 @@
-== list (232/280)
-THE KRABS LIST IS OPEN.
+KRABS: X POSTS v2 (2026-11-30, ember theme, mark v4). One idea everywhere: every coin can be featured.
+Avatar: brand/krabs-mark-v4.png · Banner: brand/krabs-banner-v4.png · Releases are not open yet: posts point to the list.
 
-pump.fun now pairs new coins with any token. krabs is where you launch them.
+=== BIO ===
+Every coin can be featured. Launch a coin featuring any coin on pump.fun. Every buy of yours buys it first.
 
-Pick any coin, release yours featuring it, and every buy of yours buys it first.
-
-Get on the list before releases open:
-krabs.lol
-
-== bio (127/160)
-pump.fun now pairs new coins with any token. krabs lets you launch a coin featuring any coin. Every buy of yours buys it first.
-
-== p1 (205/280)
-pump.fun now lets a new coin trade against any token. Not just SOL.
-
-So we built krabs.
-
-Launch a coin featuring any coin you pick. Every buy of yours buys it first.
-
+=== 1. THE ONE POST ===
 Every coin can be featured.
 
+pump.fun now pairs new coins with any token.
+
+Launch yours featuring any coin you pick. Every buy of yours buys it first.
+
 krabs.lol
 
-== p2 (243/280)
-How krabs works:
+=== 2. HOW IT WORKS (reply to 1) ===
+A new coin is a track.
+The coin it pairs with is the artist.
+A buy is a play.
 
-1. Pick an artist. Any pump.fun coin, or paste a CA.
-2. Release your track. It launches paired with that coin.
-3. Every play is a buy. SOL → the artist → your coin, in one transaction.
+Every play buys the artist first, then your coin.
 
-Your launch pumps the coin it features.
+=== 3. ROYALTIES (reply to 1) ===
+Every track's fees split at launch:
 
-== p3 (207/280)
-Royalties on every krabs track are written into the coin at launch:
+50% to you
+30% buys the artist and burns it
+20% buys $KRABS
 
-• 50% to you
-• 30% buys the featured coin and burns it
-• 20% buys $KRABS
+The more a track gets played, the more of its artist disappears.
 
-Communities get paid when you feature them. So they want you to.
+=== 4. THE CHARTS (reply to 1) ===
+Tracks climb the charts by plays.
 
-== p4 (156/280)
-GM (feat. WIF)
-Late Night Bids (feat. BONK)
-Diamond Hands (feat. PUMP)
+Half its curve: Gold.
+Graduated: Platinum.
 
-Every coin on pump.fun is an artist now.
+Number one gets the front page.
 
-Get notified when releases open:
+=== 5. FOR HOLDERS OF ANY COIN ===
+Your coin can be featured by anyone.
+
+Every track featuring it buys it on every play, and burns it with every royalty.
+
+You don't have to do anything. Just get featured.
+
+=== 6. THE LIST ===
+The krabs list is open.
+
+Releases start soon. Get on the list and be first to release a track featuring your favourite coin.
+
 krabs.lol
 
-== ca (92/280)
-$KRABS
-
-<CA>
-
+=== 7. ONE LINE ===
 Every coin can be featured.
-
-krabs.lol
-
