@@ -113,10 +113,10 @@ function drawChart(t) {
   const b = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = b.width * dpr; cv.height = b.height * dpr
   const g = cv.getContext('2d'); g.scale(dpr, dpr)
   const s = t.series, mn = Math.min(...s), mx = Math.max(...s), W = b.width, H = b.height, px = (i) => i / (s.length - 1) * W, py = (v) => H - 14 - (v - mn) / (mx - mn || 1) * (H - 30)
-  g.strokeStyle = '#f1dfd8'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke() }
+  g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke() }
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,61,94,.22)'); gr.addColorStop(1, 'rgba(255,61,94,0)')
   g.beginPath(); s.forEach((v, i) => i ? g.lineTo(px(i), py(v)) : g.moveTo(px(i), py(v))); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = gr; g.fill()
-  const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, '#ff7444'); lg.addColorStop(.6, '#ff3d5e'); lg.addColorStop(1, '#e21f78')
+  const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, '#ff7a3c'); lg.addColorStop(.6, '#e5482b'); lg.addColorStop(1, '#a8210f')
   g.beginPath(); s.forEach((v, i) => i ? g.lineTo(px(i), py(v)) : g.moveTo(px(i), py(v))); g.strokeStyle = lg; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke()
 }
 function bindTrade() {

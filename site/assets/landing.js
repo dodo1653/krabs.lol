@@ -64,7 +64,7 @@
   // feature cards
   const rot = $('#rot'), PAIRS = [['wif', '$WIF'], ['bonk', '$BONK'], ['pump', '$PUMP'], ['popcat', '$POPCAT'], ['', 'Any CA']]
   let pi = 0
-  const setPair = () => { const [img, t] = PAIRS[pi % PAIRS.length]; rot.querySelector('i').style.backgroundImage = img ? `url('/img/art/${img}.png')` : 'linear-gradient(135deg,#7d6dff,#c9c2ff)'; rot.querySelector('b').textContent = t }
+  const setPair = () => { const [img, t] = PAIRS[pi % PAIRS.length]; rot.querySelector('i').style.backgroundImage = img ? `url('/img/art/${img}.png')` : 'linear-gradient(135deg,#e5482b,#ffb08f)'; rot.querySelector('b').textContent = t }
   setPair(); setInterval(() => { rot.classList.add('sw'); setTimeout(() => { pi++; setPair(); rot.classList.remove('sw') }, 300) }, 2200)
   const once = (el, fn) => { const o = new IntersectionObserver((es) => { if (es[0].isIntersecting) { fn(); o.disconnect() } }, { threshold: .4 }); o.observe(el) }
   once($('.split'), () => $('.split').classList.add('go'))
