@@ -9,3 +9,9 @@ film2/peek/
 film2/chk/
 film2/*.log
 posts/img/out/
+film3/frames/
+film3/stills*/
+film3/chk/
+film3/node_modules/
+film3/three/
+film3/*.log

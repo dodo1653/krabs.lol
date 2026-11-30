@@ -1,0 +1,3 @@
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'
+const R = path.resolve('.'), T = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' }
+http.createServer((q, s) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/film\//, '/'); const f = path.join(R, p); fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); return s.end() } s.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); s.end(b) }) }).listen(+process.argv[2] || 47920, '127.0.0.1')
