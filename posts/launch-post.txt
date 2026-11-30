@@ -1,0 +1,38 @@
+=== LAUNCH POST (pin it; attach 00-launch-film.mp4) ===
+krabs is live.
+
+Launch a coin on Meteora featuring any coin you pick. It trades against that coin, so every buy of yours buys it first.
+
+Half the fees burn the coin you feature and buy $KRABS.
+
+$KRABS
+GBLkbudUUwCuWLnaLTRnMca6eyqfqkxGWxYDUcokrabs
+
+krabs.lol
+
+=== REPLY 1 (attach image post 05, the route) ===
+How it works:
+
+Pick a coin. Add a cover and a ticker. Release.
+
+Your coin is paired with the coin it features, not SOL. A buy goes SOL → $WIF → your coin, so every track is new buying for the coin it features.
+
+=== REPLY 2 (attach image post 06, the fee split) ===
+Every trade pays 1%. After Meteora's share:
+
+50% to you, the creator
+30% burns the coin you featured
+20% buys $KRABS
+
+Fees are claimed and spent by one public keeper wallet. Every burn is on chain.
+
+=== REPLY 3 ===
+Rules are written into each coin at launch and can't be changed.
+
+Live now: anti-snipe fee (50% falling to 1% over 2 min), liquidity locked forever at graduation.
+
+Next: No KOLs, dev lock, max bag, diamond hands and more.
+
+=== REPLY 4 ===
+Docs: krabs.lol/docs
+Launch: krabs.lol/app/release

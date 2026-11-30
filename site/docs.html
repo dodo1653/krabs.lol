@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>krabs docs</title>
+<meta name="description" content="How krabs works: coins on Meteora that feature another coin, fees, rules, privacy and $KRABS.">
+<meta name="theme-color" content="#0a0807">
+<link rel="icon" href="/img/icon.png">
+<meta property="og:image" content="https://krabs.lol/og.png"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:I;src:url(/fonts/Inter.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:G;src:url(/fonts/Geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:GM;src:url(/fonts/GeistMono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0a0807;--panel:#120e0d;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#f6f1ed;--ink2:#a59c96;--ink3:#6e6661;--hot:#ff5a24;--ember:#e5482b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 I,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;height:64px;padding:0 24px;background:rgba(10,8,7,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px G;letter-spacing:-.04em}.brand img{width:30px;height:30px;border-radius:9px}
+.brand span{color:var(--ink3);font:500 14px G;letter-spacing:0;margin-left:2px}
+.top .sp{flex:1}
+.top a.l{color:var(--ink2);text-decoration:none;font:500 14px I}.top a.l:hover{color:var(--ink)}
+.top a.go{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:99px;background:linear-gradient(120deg,#ff7a3c,#e5482b 55%,#a8210f);color:#fff;text-decoration:none;font:600 14px I}
+.wrap{display:grid;grid-template-columns:230px minmax(0,720px);gap:56px;max-width:1080px;margin:0 auto;padding:48px 24px 120px}
+.side{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}
+.side b{display:block;color:var(--ink3);font:600 11px GM;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 8px}
+.side b:first-child{margin-top:0}
+.side a{display:block;padding:5px 0 5px 12px;border-left:1px solid var(--line2);color:var(--ink2);text-decoration:none;font-size:14px}
+.side a:hover,.side a.on{color:var(--ink);border-left-color:var(--hot)}
+h1{font:700 48px/1.05 G;letter-spacing:-.045em;margin:0 0 14px}
+.lede{color:var(--ink2);font-size:19px;margin:0 0 8px}
+h2{font:700 28px/1.15 G;letter-spacing:-.035em;margin:64px 0 14px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font:700 18px G;letter-spacing:-.02em;margin:30px 0 8px}
+p{margin:0 0 14px;color:#ddd5cf}
+ul,ol{margin:0 0 16px;padding-left:22px;color:#ddd5cf}li{margin:6px 0}
+strong{color:#fff}
+code,.mono{font:500 13.5px GM;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+.box{border:1px solid var(--line2);background:var(--panel);border-radius:14px;padding:18px 20px;margin:18px 0}
+.box.hot{border-color:rgba(255,90,36,.35)}
+.box p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--ink3);font:600 11px GM;letter-spacing:.07em;text-transform:uppercase}
+td b{color:#fff}td.n{font:500 14px GM;white-space:nowrap}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.route span{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 8px;border-radius:99px;background:#1c1513;font:600 15px G}
+.route span i{width:26px;height:26px;border-radius:50%;background:center/cover}
+.route em{color:var(--hot);font:400 18px GM;font-style:normal}
+.tag{display:inline-block;font:600 10.5px GM;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:2px 8px;vertical-align:2px;margin-left:6px}
+.tag.live{color:#3ddc84;border:1px solid rgba(61,220,132,.35)}.tag.soon{color:var(--hot);border:1px solid rgba(255,90,36,.35)}
+.ca{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ca button{height:30px;padding:0 12px;border-radius:99px;border:0;background:var(--ember);color:#fff;font:600 12.5px I;cursor:pointer}
+.foot{color:var(--ink3);font-size:13px;margin-top:80px;padding-top:20px;border-top:1px solid var(--line)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;gap:0;padding-top:28px}.side{display:none}h1{font-size:36px}.top a.l{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/img/icon.png" alt="">krabs<span>docs</span></a>
+  <span class="sp"></span>
+  <a class="l" href="/">Home</a><a class="l" href="/app">Dashboard</a><a class="l" href="https://x.com/krabslol" target="_blank" rel="noopener">X</a>
+  <a class="go" href="/app/release">Launch a coin</a>
+</header>
+<div class="wrap">
+<nav class="side" id="side">
+  <b>Start</b><a href="#what">What krabs is</a><a href="#why">Why it exists</a><a href="#quick">Launch in a minute</a>
+  <b>How it works</b><a href="#pairing">Pairing with any coin</a><a href="#curve">The curve</a><a href="#graduation">Graduation</a><a href="#fees">Fees</a><a href="#keeper">The keeper</a>
+  <b>Rules</b><a href="#rules">Launch rules</a><a href="#nokols">No KOLs</a><a href="#program">The rules program</a>
+  <b>Privacy</b><a href="#shell">A new shell</a><a href="#seen">What a tracker sees</a>
+  <b>$KRABS</b><a href="#token">The token</a><a href="#faq">FAQ</a><a href="#risk">Risks</a>
+</nav>
+<main>
+  <h1>krabs docs</h1>
+  <p class="lede">Launch a coin on Meteora that features any coin you pick. Every buy of yours buys that coin first.</p>
+
+  <h2 id="what">What krabs is</h2>
+  <p>krabs is a launchpad on Solana. You pick a coin, any coin, and release your own coin <strong>featuring</strong> it. Your coin does not trade against SOL. It trades against the coin it features.</p>
+  <p>So when someone buys your coin, they first need the featured coin. Every buy of your coin is also a buy of the coin it features. A song called <em>Moon Song (feat. $WIF)</em> is a coin that can only be bought with $WIF.</p>
+  <div class="route"><span><i style="background:linear-gradient(135deg,#9945ff,#14f195)"></i>SOL</span><em>→</em><span><i style="background-image:url(/img/art/wif.png)"></i>$WIF</span><em>→</em><span><i style="background-image:url(/img/mark-v4.png)"></i>your coin</span></div>
+  <p>We call coins on krabs <strong>tracks</strong>, and the coin a track features its <strong>artist</strong>. The dashboard charts tracks by volume, lists every artist and how many tracks feature it, and shows new releases as they land.</p>
+
+  <h2 id="why">Why it exists</h2>
+  <p>Almost every memecoin is paired with SOL. That means buying a new coin does nothing for the coins people already hold. The money goes in, comes out, and leaves nothing behind.</p>
+  <p>Meteora changed that. Its Dynamic Bonding Curve lets a new coin pair with <strong>any token</strong>, not just SOL. Nobody had built a launchpad around that one idea, so we did: a coin that features another coin, the way a song features another artist.</p>
+  <ul>
+    <li><strong>For holders of a big coin:</strong> every new track featuring it is new buying pressure, and a share of every track's fees buys it and burns it.</li>
+    <li><strong>For creators:</strong> you borrow the attention of a community that already exists. A $WIF holder sees a track featuring $WIF and already holds what they need to buy it.</li>
+    <li><strong>For traders:</strong> a track is a bet on the track and on the artist at once.</li>
+  </ul>
+
+  <h2 id="quick">Launch in a minute</h2>
+  <ol>
+    <li>Open the <a href="/app/release">dashboard's Release page</a> and connect Phantom, Solflare or Backpack.</li>
+    <li><strong>Pick the artist.</strong> Choose a coin from the list, or paste any Solana token's CA.</li>
+    <li><strong>Add the cover art</strong> (your coin's picture), a <strong>title</strong> and a <strong>ticker</strong>. The coin's name becomes <code>Title (feat. $ARTIST)</code>.</li>
+    <li>Optional: a description, your X link, and <strong>your first play</strong>, a buy in the same launch. If you add one, your SOL is first swapped into the artist through Jupiter (one extra approval), then spent on your coin.</li>
+    <li>Choose your <a href="#rules">rules</a>, then press <strong>Release</strong> and approve in your wallet.</li>
+  </ol>
+  <div class="box"><p>There is no release fee. You pay Solana network costs and the rent for the coin's accounts on Meteora, about 0.03 SOL in total. Before anything is sent, the page simulates the launch on chain; if it would fail, nothing is signed.</p></div>
+
+  <h2 id="pairing">Pairing with any coin</h2>
+  <p>On Meteora's Dynamic Bonding Curve, every pool has a <strong>quote token</strong>: the token buyers pay with. Usually it is SOL. On krabs it is the artist. When you release a track:</p>
+  <ul>
+    <li>krabs reads the artist's mint on chain (its decimals and whether it is an SPL or Token-2022 token) and the live SOL to artist rate from Jupiter.</li>
+    <li>It creates a new Meteora config and pool for your coin with the artist as the quote token. Your coin is never in a pool with SOL before graduation.</li>
+    <li>Market caps are set in SOL and converted at the live rate, so a track featuring a cheap coin and one featuring an expensive coin start and graduate at the same SOL value.</li>
+  </ul>
+  <p>Any token Meteora accepts can be an artist. Token-2022 coins go in through Meteora's token badge. Buyers who hold SOL buy through any app that routes through Jupiter, which swaps SOL into the artist and the artist into your coin in one go.</p>
+
+  <h2 id="curve">The curve</h2>
+  <table>
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Supply</td><td class="n">1,000,000,000</td></tr>
+    <tr><td>Starting market cap</td><td class="n">30 SOL</td></tr>
+    <tr><td>Graduates at</td><td class="n">400 SOL market cap</td></tr>
+    <tr><td>Mint and freeze authority</td><td>None. Nobody can mint more.</td></tr>
+    <tr><td>Trading fee</td><td class="n">1%</td></tr>
+  </table>
+  <p>Every setting is written into the coin's config when it is created and can never be changed, by us or by you.</p>
+
+  <h2 id="graduation">Graduation</h2>
+  <p>When the curve fills, the coin graduates into a Meteora DAMM v2 pool, still paired with its artist. The liquidity in that pool is <strong>locked forever</strong>: nobody can pull it.</p>
+  <p>Meteora's own keeper only graduates coins paired with SOL or USDC. For every other pair, anyone may press graduate once the curve is full, and the krabs keeper does it for every track.</p>
+
+  <h2 id="fees">Fees</h2>
+  <p>Every trade pays a 1% fee, taken in the artist (the quote token). Meteora keeps a fifth of it. The rest is split, in the coin's config, between the creator and krabs:</p>
+  <table>
+    <tr><th>Who</th><th>Share of the fee</th><th>Of each trade</th></tr>
+    <tr><td>Meteora protocol</td><td class="n">20%</td><td class="n">0.20%</td></tr>
+    <tr><td><b>You, the creator</b></td><td class="n">40%</td><td class="n">0.40%</td></tr>
+    <tr><td><b>Burns the artist</b></td><td class="n">24%</td><td class="n">0.24%</td></tr>
+    <tr><td><b>Buys $KRABS</b></td><td class="n">16%</td><td class="n">0.16%</td></tr>
+  </table>
+  <p>Put simply: after Meteora's fifth, half is yours and half goes to the krabs keeper, which spends 60% of it burning the artist and 40% buying $KRABS. You claim your share on Meteora with the wallet that launched the coin. Because fees arrive in the artist, your royalties are paid in the coin your track features.</p>
+  <p>After graduation the coin keeps trading on its DAMM v2 pool with Meteora's normal fee.</p>
+  <div class="box hot"><p><strong>Anti-snipe fee.</strong> With the anti-snipe rule on (it is by default), the fee starts at 50% and falls to 1% over the first 2 minutes. Bots that buy in the first seconds pay for it, and that fee goes into the same split.</p></div>
+
+  <h2 id="keeper">The keeper</h2>
+  <p>The krabs keeper is one public wallet, set as the fee claimer of every track:</p>
+  <p class="ca"><code id="keeper">CLt3K36FUfGtifE3ibPdgs9B4iyFuywV72rUkxCUo6X2</code></p>
+  <p>It runs on a schedule and does three things, all on chain and visible on any explorer:</p>
+  <ol>
+    <li>Claims the krabs share of fees from every track.</li>
+    <li>Burns 60% of what it claims, in the artist, with a token burn instruction. That supply is gone for good.</li>
+    <li>Swaps the other 40% into $KRABS through Jupiter.</li>
+  </ol>
+  <p>It also graduates any track whose curve is full. The keeper never holds your coin's tokens and can't touch your share of the fees.</p>
+
+  <h2 id="rules">Launch rules</h2>
+  <p>Every track can carry rules. They are written into the coin when it is created and can never be lifted early. Some work today; the rest come with the krabs rules program.</p>
+  <table>
+    <tr><th>Rule</th><th>What it does</th></tr>
+    <tr><td><b>Anti-snipe fee</b> <span class="tag live">Live</span></td><td>The fee starts at 50% and falls to 1% over 2 minutes.</td></tr>
+    <tr><td><b>Locked liquidity</b> <span class="tag live">Live</span></td><td>On graduation, the pool's liquidity is locked forever. Always on.</td></tr>
+    <tr><td><b>No KOLs</b> <span class="tag soon">Soon</span></td><td>Wallets tracked on Axiom, GMGN and Kolscan can't buy until the coin graduates.</td></tr>
+    <tr><td><b>Dev lock</b> <span class="tag soon">Soon</span></td><td>The creator's wallet can't sell or send the coin until it graduates. The first play is allowed.</td></tr>
+    <tr><td><b>Max bag</b> <span class="tag soon">Soon</span></td><td>No wallet holds more than 1, 2, 3 or 5% of the supply.</td></tr>
+    <tr><td><b>Slow start</b> <span class="tag soon">Soon</span></td><td>The max bag is 0.5% for the first 5, 15 or 60 minutes.</td></tr>
+    <tr><td><b>No transfers</b> <span class="tag soon">Soon</span></td><td>The coin moves only between wallets and the curve. No splitting bags across wallets.</td></tr>
+    <tr><td><b>Holders only</b> <span class="tag soon">Soon</span></td><td>Only holders of a coin you choose can buy. By default, holders of the artist.</td></tr>
+    <tr><td><b>Diamond hands</b> <span class="tag soon">Soon</span></td><td>Nobody can sell for the first 5, 15 or 30 minutes.</td></tr>
+    <tr><td><b>New shell</b> <span class="tag soon">Soon</span></td><td>The coin is released from a fresh wallet funded through Privacy Rings. See <a href="#shell">A new shell</a>.</td></tr>
+  </table>
+
+  <h3 id="nokols">No KOLs</h3>
+  <p>Many launches die the same way: a wallet followed by thousands buys in the first seconds, the followers pile in behind it, and the first wallet sells into them. No KOLs turns those wallets away. Wallets that are publicly tracked as KOLs on Axiom, GMGN and Kolscan can't buy or receive the coin until it graduates. The list is synced from those trackers by the keeper. After graduation the rule lifts and anyone can trade.</p>
+
+  <h3 id="program">The rules program</h3>
+  <p>Rules that decide who can buy, sell or send can't be enforced by a website: anyone can trade from another app. They need to run on chain. The krabs rules program is a Token-2022 <strong>transfer hook</strong>: a small Solana program that runs on every transfer of a track that carries rules, reads the rules written for that coin at launch, and refuses the transfer if it breaks one.</p>
+  <ul>
+    <li>The rules are written in the same transaction that creates the coin, and can't be edited afterwards.</li>
+    <li>At graduation Meteora removes the hook, so every rule lifts at once and the coin trades freely.</li>
+    <li>Before graduation, some trading apps don't pass the hook's accounts and their trades of a ruled track may fail. Trade on krabs or through Jupiter.</li>
+  </ul>
+  <p>Until the program ships, rules marked <span class="tag soon">Soon</span> can't be chosen. Anything marked <span class="tag live">Live</span> is enforced by Meteora's own program today.</p>
+
+  <h2 id="shell">A new shell</h2>
+  <p>A hermit crab moves into a new shell as it grows. A krabs release can too. With New shell on, the coin is launched from a <strong>fresh wallet created in your browser</strong>, used once, and funded through <strong>Privacy Rings</strong>: you send SOL into a shared pool and it comes out to the new wallet with no on-chain link back to where it came from.</p>
+  <ul>
+    <li>The new wallet's key is created and kept in your browser. krabs never sees it. Download it or move the fees out before you clear your browser.</li>
+    <li>The new wallet launches the coin and claims its fees, so your main wallet never appears anywhere on the coin's history.</li>
+    <li>When you are done, what is left in it can go back out through Privacy Rings.</li>
+  </ul>
+
+  <h3 id="seen">What a tracker sees</h3>
+  <table>
+    <tr><th>Tracker field</th><th>Your main wallet</th><th>A new shell</th></tr>
+    <tr><td>Dev</td><td>Your wallet</td><td><b>A wallet with no past</b></td></tr>
+    <tr><td>Funded by</td><td>An exchange or a wallet you used before</td><td><b>Privacy Rings</b></td></tr>
+    <tr><td>Past launches</td><td>All of them</td><td><b>0</b></td></tr>
+    <tr><td>Who launched it</td><td>You</td><td><b>Nobody you can see</b></td></tr>
+  </table>
+  <p>A new shell hides who launched a coin, not what the coin does. Every trade, fee and burn is still public on chain.</p>
+
+  <h2 id="token">The token</h2>
+  <div class="box hot"><p class="ca"><strong>$KRABS</strong> <code id="ca">GBLkbudUUwCuWLnaLTRnMca6eyqfqkxGWxYDUcokrabs</code> <button id="copy">Copy</button></p></div>
+  <p>$KRABS is the label. It is bought with a share of every track's fees, so it is tied to how much is released and traded on krabs, not to any promise. The keeper's buys of $KRABS are public on chain.</p>
+  <p>$KRABS gives no claim on krabs, its revenue or anything else. It is a memecoin.</p>
+
+  <h2 id="faq">FAQ</h2>
+  <h3>Can I feature any coin?</h3>
+  <p>Any Solana token that Meteora accepts as a quote token: almost every SPL token, and Token-2022 tokens Meteora has badged. Paste its CA in the picker.</p>
+  <h3>Does the artist's team have to agree?</h3>
+  <p>No. Pairing with a coin needs nothing from it. A track only ever buys the artist, and a share of fees burns it.</p>
+  <h3>Can someone buy my track with SOL?</h3>
+  <p>Yes, through any app that routes through Jupiter: it swaps SOL into the artist, then the artist into your track, in one transaction.</p>
+  <h3>Where do I claim my fees?</h3>
+  <p>On Meteora's page for your coin, with the wallet that launched it. Fees arrive in the artist.</p>
+  <h3>What if my track never graduates?</h3>
+  <p>It keeps trading on its curve, and fees keep accruing. There is no deadline.</p>
+  <h3>Does krabs hold any keys?</h3>
+  <p>No. You sign the launch in your own wallet. The only key krabs holds is the keeper's, and the keeper can only claim the krabs share of fees.</p>
+
+  <h2 id="risk">Risks</h2>
+  <ul>
+    <li>Memecoins are volatile and most go to zero. Only put in what you can afford to lose.</li>
+    <li>A track's price moves with its artist too. If the artist falls, the track's value in SOL falls with it.</li>
+    <li>Rules marked Soon are not live, and the rules program will not have been audited when it ships.</li>
+    <li>krabs is an interface to Meteora's public programs. Meteora is not affiliated with krabs.</li>
+  </ul>
+  <p class="foot">© 2026 krabs.lol. Not affiliated with Meteora. Trades settle on Solana.</p>
+</main>
+</div>
+<script>
+document.getElementById('copy').onclick=async(e)=>{try{await navigator.clipboard.writeText(document.getElementById('ca').textContent);e.target.textContent='Copied'}catch{}}
+const links=[...document.querySelectorAll('#side a')],io=new IntersectionObserver((es)=>{es.forEach((x)=>{if(x.isIntersecting)links.forEach((a)=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))})},{rootMargin:'-80px 0px -70% 0px'})
+document.querySelectorAll('main [id]').forEach((el)=>io.observe(el))
+</script>
+</body>
+</html>

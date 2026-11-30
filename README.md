@@ -4,7 +4,11 @@
 
 On Meteora a new coin can pair with any token, not just SOL. krabs launches your coin on Meteora, paired with any coin you pick, so every buy of yours buys it first. A new coin is a track, the coin it pairs with is the artist it features, and a buy is a play.
 
-Live: **https://krabs.lol**
+Live: **https://krabs.lol** · Docs: https://krabs.lol/docs
+
+$KRABS: `GBLkbudUUwCuWLnaLTRnMca6eyqfqkxGWxYDUcokrabs`
+
+Keeper (fee wallet of every release): `CLt3K36FUfGtifE3ibPdgs9B4iyFuywV72rUkxCUo6X2`, source in `keeper/`
 
 ![krabs banner](brand/krabs-banner-v4.png)
 

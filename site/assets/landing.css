@@ -183,3 +183,14 @@ h1{margin:0;font:700 clamp(54px,7vw,104px)/1 I;letter-spacing:-.055em}
 }
 @media (prefers-reduced-motion:reduce){.rv,.cb{opacity:1;transform:none;filter:none;transition:none}.cb .fl,.fog i,.peek img,.inmark,.route .ln em{animation:none}}
 @media (max-width:640px){.hero .cubes{opacity:.5}}
+
+/* the official CA */
+.cachip{display:inline-flex;align-items:center;gap:10px;height:40px;margin-top:12px;padding:0 6px 0 14px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,90,36,.4);color:#fff;font:600 13.5px I,sans-serif;cursor:pointer;pointer-events:auto}
+.cachip span{color:#ff5a24}.cachip b{font:500 13px GM,monospace;color:rgba(255,255,255,.85)}.cachip em{font-style:normal;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:99px;background:#e5482b;font-size:12.5px}
+.cachip.ok em{background:#3ddc84}
+@media (max-width:640px){.cachip b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* hero / closing actions (replaced the waitlist) */
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.cta{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 26px;border-radius:99px;border:1px solid var(--edge,rgba(255,255,255,.16));background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 16px I,sans-serif;text-decoration:none;transition:transform .15s}
+.cta.main{background:#fff;color:#0a0706;border-color:#fff}.cta svg{width:17px;height:17px}.cta:hover{transform:translateY(-1px)}

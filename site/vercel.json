@@ -1,2 +1,6 @@
 { "cleanUrls": true,
-  "rewrites": [{ "source": "/app/(.*)", "destination": "/app" }] }
+  "rewrites": [
+    { "source": "/api/r", "destination": "https://dzzdeploy.vercel.app/api/r" },
+    { "source": "/api/nfts", "destination": "https://dzzdeploy.vercel.app/api/nfts" },
+    { "source": "/app/(.*)", "destination": "/app" }
+  ] }
