@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#080808;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/jsm/"}}</script></head><body>
+<script type="module">
+// krabs ticker v3, Blur quality: the claw cut into thin fins, lit ember from behind, bloom, on near-black.
+// ?w=&h=&ay= (camera yaw deg) &ey= (camera height) &fin= &gap= &glow= &bloom= &sc=
+import * as THREE from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+const Q = new URLSearchParams(location.search), n = (k, d) => +(Q.get(k) ?? d)
+const W = n('w', 1000), H = n('h', 1000)
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.localClippingEnabled = true
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = n('exp', 1.0); renderer.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene()
+{ const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d')
+  g.fillStyle = '#070606'; g.fillRect(0, 0, 1024, 1024)
+  const gr = g.createRadialGradient(n('gx', 600), n('gy', 470), 10, n('gx', 600), n('gy', 470), 620); gr.addColorStop(0, 'rgba(120,28,10,' + n('halo', .55) + ')'); gr.addColorStop(.5, 'rgba(50,12,6,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t }
+// a dark room with one hot ember strip on the right, so the fins' faces catch a gradient like Blur's sphere
+{ const r = new THREE.Scene(); r.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x050303, side: THREE.BackSide })))
+  const p = (c, s, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); r.add(m) }
+  p(new THREE.Color(0xff5a24).multiplyScalar(n('env', 6)), [3, 9], [4.9, 0, -1], [0, -Math.PI / 2, 0])
+  p(new THREE.Color(0xff8a50).multiplyScalar(n('env', 6) * .6), [2, 6], [2, 1, -4.9], [0, 0, 0])
+  p(new THREE.Color(0xffd0b0).multiplyScalar(1.2), [1.5, 1], [-2, 3, 4.9], [0, Math.PI, 0])
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(r, 0.03).texture }
+const s = new THREE.Shape()
+s.moveTo(-0.52, -1.06)                                                // wrist
+s.bezierCurveTo(-0.92, -0.92, -1.08, -0.42, -0.92, 0.02)             // palm, lower left
+s.bezierCurveTo(-0.80, 0.42, -0.50, 0.78, -0.02, 0.98)               // palm into the upper finger
+s.bezierCurveTo(0.40, 1.14, 0.80, 1.10, 1.06, 0.96)                  // upper finger, outer arc
+s.bezierCurveTo(1.10, 0.94, 1.08, 0.88, 1.02, 0.86)                  // pointed tip
+s.bezierCurveTo(0.62, 0.78, 0.24, 0.52, 0.02, 0.12)                  // upper finger, inner edge down into the gap
+s.bezierCurveTo(-0.04, 0.02, 0.02, -0.06, 0.12, -0.06)               // the gap's root
+s.bezierCurveTo(0.44, -0.04, 0.80, 0.02, 1.04, 0.10)                 // lower finger, inner edge out
+s.bezierCurveTo(1.10, 0.10, 1.10, 0.02, 1.04, -0.02)                 // lower tip
+s.bezierCurveTo(0.80, -0.30, 0.40, -0.56, 0.02, -0.66)               // lower finger, outer edge back
+s.bezierCurveTo(-0.14, -0.70, -0.20, -0.90, -0.36, -1.02)            // to the wrist
+s.bezierCurveTo(-0.42, -1.06, -0.48, -1.07, -0.52, -1.06)
+
+// plates: the claw as a stack of thin claw-shaped discs along Z, largest in the middle, like Blur's sliced sphere
+const N = n('N', 13), GAPZ = n('gz', .15), outer = new THREE.Group(); outer.scale.setScalar(n('sc', 1.55)); scene.add(outer)
+const plate = new THREE.ExtrudeGeometry(s, { depth: n('pd', .035), bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 8, curveSegments: 220 })
+plate.center(); plate.computeVertexNormals()
+const gc = document.createElement('canvas'); gc.width = 512; gc.height = 4; { const g = gc.getContext('2d'), gr = g.createLinearGradient(0, 0, 512, 0)
+  gr.addColorStop(0, '#000000'); gr.addColorStop(n('g1', .38), '#1c0402'); gr.addColorStop(.66, '#7a1406'); gr.addColorStop(.86, '#e0451a'); gr.addColorStop(.96, '#ff9a66'); gr.addColorStop(1, '#ffd2b4'); g.fillStyle = gr; g.fillRect(0, 0, 512, 4) }
+const grad = new THREE.CanvasTexture(gc); grad.colorSpace = THREE.SRGBColorSpace; grad.wrapS = grad.wrapT = THREE.ClampToEdgeWrapping
+const pb = new THREE.Box3().setFromBufferAttribute(plate.attributes.position); grad.repeat.set(1 / (pb.max.x - pb.min.x), 1); grad.offset.set(-pb.min.x / (pb.max.x - pb.min.x), 0)
+const mat = new THREE.MeshPhysicalMaterial({ color: 0x1a0704, roughness: n('rough', .32), metalness: .1, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.5 })
+for (let i = 0; i < N; i++) {
+  const u = (i - (N - 1) / 2) / ((N - 1) / 2), k = Math.sqrt(Math.max(0, 1 - u * u * n('curve', .78)))
+  const mm = mat.clone(); mm.emissive = new THREE.Color(0xffffff); mm.emissiveMap = grad; mm.emissiveIntensity = n('em', 1.6) * (0.35 + 0.65 * Math.pow(1 - i / (N - 1), 1.3))
+  const m = new THREE.Mesh(plate, mm); m.scale.set(k, k, 1); m.position.z = (i - (N - 1) / 2) * GAPZ; outer.add(m)
+}
+outer.rotation.set(n('rx', 0) * Math.PI / 180, n('ry', 0) * Math.PI / 180, n('rz', 0) * Math.PI / 180)
+// lights: the ember rim from behind right (the glow on every fin edge), a warm fill, a faint cool key
+const rim = new THREE.DirectionalLight(0xff4a1a, n('glow', 9)); rim.position.set(6, 1.5, -5); scene.add(rim)
+const rim2 = new THREE.DirectionalLight(0xff7a3a, n('glow', 9) * .45); rim2.position.set(4, -3, -2); scene.add(rim2)
+const key = new THREE.DirectionalLight(0xffe0d0, n('key', .35)); key.position.set(-4, 3, 6); scene.add(key)
+const cam = new THREE.PerspectiveCamera(28, W / H, .1, 100), ay = n('ay', -34) * Math.PI / 180
+cam.position.set(Math.sin(ay) * 14, n('ey', 1.2), Math.cos(ay) * 14); cam.lookAt(n('lx', 0), n('ly', 0), 0)
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam))
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), n('bloom', .35), .5, n('thr', .85))); comp.addPass(new OutputPass())
+window.renderFrame = () => comp.render()
+renderFrame(); window.READY = true
+</script></body></html>

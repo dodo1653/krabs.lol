@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- feat. mark: a rounded play triangle and the full stop of "feat." (play + period). Round joins give the corners. -->
+  <path d="M150 150 L150 362 L328 256 Z" fill="#fff" stroke="#fff" stroke-width="92" stroke-linejoin="round"/>
+  <circle cx="410" cy="362" r="46" fill="#fff"/>
+</svg>
