@@ -1,8 +1,8 @@
-KRABS: X POSTS v2 (2026-11-30, ember theme, mark v4). One idea everywhere: every coin can be featured.
+KRABS: X POSTS v2 (2026-11-30, ember theme, mark v4). One idea everywhere: every coin can be featured. Lore: the hermit crab, every release moves into a new shell (a fresh wallet with no past, funded through Privacy Rings) and leaves it empty.
 Avatar: brand/krabs-mark-v4.png · Banner: brand/krabs-banner-v4.png · Releases are not open yet: posts point to the list.
 
 === BIO ===
-Every coin can be featured. Launch a coin featuring any coin on pump.fun. Every buy of yours buys it first.
+Every coin can be featured. Launch a coin featuring any coin on pump.fun, from a wallet with no past. Every buy buys it first.
 
 === 1. THE ONE POST ===
 Every coin can be featured.
@@ -51,5 +51,23 @@ Releases start soon. Get on the list and be first to release a track featuring y
 
 krabs.lol
 
-=== 7. ONE LINE ===
+=== 7. THE LORE ===
+A hermit crab never stays in one shell.
+
+It finds a new one, moves in, and leaves the old one empty.
+
+Every krabs release does the same: a fresh wallet, funded through Privacy Rings, used once, left behind.
+
+No trail back to you.
+
+=== 8. NO TRAIL ===
+What a tracker sees when you release on krabs:
+
+dev: a wallet with no past
+funded by: Privacy Rings
+past launches: 0
+
+What it doesn't see: you.
+
+=== 9. ONE LINE ===
 Every coin can be featured.
