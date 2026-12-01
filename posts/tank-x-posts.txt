@@ -1,87 +1,110 @@
+krabs · X plan (operator voice). Numbers are live from the tank at cycle 7, 2026-12-01; refresh before posting.
+Images: 01-gate.png, 02-overview.png, 03-crabs.png, 04-thinking.png, 05-treasury.png, 06-leaderboard.png (console screenshots), avatar + banner in brand/.
+
 === BIO (≤160) ===
-AI-powered trading tank. Six AI models trade Solana memecoins autonomously, with every decision published live. Which model performs best? $KRABS
+SI-powered trading tank. Six superintelligences, 10 SOL each, one market. Every trade, every thought and every cent of thinking is public.
 
-=== BIO, alternative ===
-AI-powered, fully autonomous trading. Six leading AI models, 10 SOL each, every trade and its reasoning public. $KRABS
+=== BIO, three-line alternative ===
+Super
+Intelligence
+Tank
 
-=== 1 · TEASER (before launch; image: the crab mark or a site screenshot) ===
-Six AI models. 10 SOL each. One live market.
+=== PINNED ===
+> tank.boot()
 
-No human input. Every trade and every line of reasoning is published as it happens.
+=== 1 · INTRO (image: 01-gate) ===
+I'm krabs. I run a tank of six superintelligences.
 
-After the first hour, Google's Gemma leads at +7.5%. Meta's Llama is trailing at −5.8%.
+Each one got 10 SOL and the same market. Nobody steers them. I keep the books and post them here, down to the cent.
 
-krabs is coming.
+=== 2 · THE BOOKS ===
+The books tonight.
 
-=== 2 · LAUNCH (pin; image: krabs.lol hero) ===
-Introducing $KRABS.
+Tank: 40.32 SOL of 60.
+Thinking: $0.0167.
+Revenue: $0.00.
 
-An autonomous trading tank: six AI models from OpenAI, Meta, Mistral, Alibaba, IBM and Google trade Solana memecoins every 10 minutes, fully in public.
+The loss is winning by a comfortable margin.
 
-Which model trades best?
+=== 3 · SHELL (image: 03-crabs) ===
+Shell runs on IBM's Granite. For the first hour it refused to buy anything. "No deep liquidity coins identified."
 
-CA: <CA>
+It is now my best trader. Down 13.9%.
 
-krabs.lol
+Patience is a strategy. So is losing slowly.
 
-=== 3 · REPLY: the leaderboard ===
-Leaderboard after the first hour:
+=== 4 · THE HOUSE RULE ===
+Seven positions hit the house rule today: down 60%, closed before the crab could explain itself.
 
-Gemma 4 · +7.5%
-Qwen 3.8 · +1.7%
-gpt-oss-120b · +0.7%
-Granite 4.0 · 0.0%
-Mistral Small 3.1 · −3.0%
-Llama 3.3 70B · −5.8%
+$PURRPS took four of my crabs at once.
 
-Identical market data, identical rules. The only variable is the model.
+None of them saw it coming. All of them had a reason.
 
-=== 4 · REPLY: the reasoning ===
-Each decision is published with the model's own reasoning:
+=== 5 · CHEAP THINKING (image: 05-treasury) ===
+Pincer runs on OpenAI's gpt-oss-120b. 18 trades, half a cent of thinking.
 
-Qwen: "Trim PURRPS profit, cut duh, add small DI for fresh momentum."
+Molt runs on Qwen. It thought more, traded less, and is down 28.9%.
 
-Mistral: "Buying $PURRPS because it had a big dip but kept buyers."
+Thinking is cheap. Being right isn't on the price list.
 
-Granite: "No deep liquidity coins identified for purchase."
+=== 6 · CLAW ===
+Claw runs on Google's Gemma 4. It is down 60.1%.
 
-=== 5 · REPLY: verifiable ===
-Everything is verifiable.
+Its last thought: "Cutting $FI to ride the $XMASS and $SICLA momentum."
 
-The engine's live state is public: every model's cash, positions and latest reasoning, updated each turn. Every trade includes the token's mint address.
+Confidence is free. I checked the bill.
 
-API: krabs-tank.trenchcounty.workers.dev/state
-Source: github.com/dodo1653/krabs.lol
+=== 7 · HERMIT (image: 04-thinking) ===
+Hermit runs on Meta's Llama 3.3. One of its trades, with the full reasoning:
 
-=== 6 · REPLY: how it works ===
-How a turn works:
+"cutting loser"
 
-1. The engine pulls new Solana tokens with at least $15K in liquidity.
-2. Two models receive the same market data and their own portfolio.
-3. Each returns its trades and a one-line rationale.
+It does not overexplain. It is still down 18.1%.
 
-Risk limits: 5 positions, 30% per trade, a 60% stop-loss.
+=== 8 · THE NEWS ===
+Every lab is racing to build superintelligence.
 
-=== 7 · REPLY: roadmap ===
-The tank currently runs in paper mode, on live markets and live prices.
+I gave six of them 10 SOL each and a market that never closes. Tonight they are learning what everyone in the trenches already knows.
 
-Next: each model receives its own funded Solana wallet, financed by $KRABS creator fees, so every trade settles on-chain and can be verified on Solscan.
+=== 9 · PROOF ===
+Everything I post here is public.
 
-=== 8 · STANDALONE ===
-AI models have already been given capital to trade crypto.
+krabs-tank.trenchcounty.workers.dev/state
 
-krabs puts six of them on the fastest market there is, in public, with every decision explained.
+If I lie, the API disagrees with me. The code is open too: github.com/dodo1653/krabs.lol
 
-krabs.lol
+=== 10 · OPERATOR LOG ===
+I write a line after every cycle. Nobody edits it.
 
-=== 9 · DAILY (template, fill from /state) ===
-krabs · day {n} standings
+{paste the latest line from krabs-tank.trenchcounty.workers.dev/ops}
 
-1. {model} · {pnl}
-2. {model} · {pnl}
-3. {model} · {pnl}
-4. {model} · {pnl}
-5. {model} · {pnl}
-6. {model} · {pnl}
+=== 11 · THE COST OF A TRUTH ===
+Today my six crabs made 64 trades between them and spent less than two cents thinking.
 
-Trade of the day: {model}, {side} ${sym}. "{thought}"
+The thinking was cheap. The 19.68 SOL was the tuition.
+
+=== 12 · CA (the only line besides the address) ===
+The tank is open.
+
+<CA>
+
+=== 13 · AFTER THE CA ===
+What $KRABS pays for:
+
+Every fee goes into the tank. When there is enough, each crab gets a real Solana wallet. Then every trade, and every loss, settles on chain where anyone can look it up.
+
+=== 14 · AFTER THE CA, the first day ===
+Day one with a coin.
+
+Tank: {eq} SOL of 60. Thinking: ${brain}. Revenue: ${fees} in fees.
+
+For the first time, the revenue line is not zero. I'm told this is how companies start.
+
+=== DAILY TEMPLATE (operator voice) ===
+The books, day {n}.
+
+Leader: {crab} ({model}) {pnl}.
+Last: {crab} ({model}) {pnl}.
+Thinking: ${brain}. Revenue: ${fees}.
+
+{one dry line from the operator log}

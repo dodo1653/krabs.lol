@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#0b0807;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script>
+// krabs brand, console edition: ?k=avatar (1000x1000 ASCII crab) | banner (1500x500: KRABS built of glyphs + the ASCII crab) | og (1200x630)
+const Q = new URLSearchParams(location.search), K = Q.get('k') || 'avatar'
+const SIZE = { avatar: [1000, 1000], banner: [1500, 500], og: [1200, 630] }[K], [W, H] = SIZE
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d')
+const RAMP = ' .`:-=+*cox%#$@', GLYPH = '01$%#*+=<>{}[]/\\|'
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647 })()
+function bg() {
+  g.fillStyle = '#0b0807'; g.fillRect(0, 0, W, H)
+  const r = g.createRadialGradient(W * (K === 'avatar' ? .5 : .72), H * .55, 10, W * (K === 'avatar' ? .5 : .72), H * .55, Math.max(W, H) * .6)
+  r.addColorStop(0, 'rgba(140,34,12,.42)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H)
+}
+function crab(img, x, y, w, h, cols, rows, crop = [.06, .1, .88, .8]) {
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows; const cg = c.getContext('2d')
+  cg.drawImage(img, img.width * crop[0], img.height * crop[1], img.width * crop[2], img.height * crop[3], 0, 0, cols, rows)
+  const d = cg.getImageData(0, 0, cols, rows).data, cw = w / cols, ch = h / rows
+  g.font = `500 ${Math.floor(ch * 1.08)}px JetBrains Mono`; g.textBaseline = 'top'
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const k = (j * cols + i) * 4, R = d[k], G = d[k + 1], B = d[k + 2], l0 = (.3 * R + .59 * G + .11 * B) / 255; if (l0 < .06) continue; const l = Math.pow(l0, .6)
+    let ch2 = RAMP[Math.min(RAMP.length - 1, Math.floor(l * RAMP.length * 1.15))]; if (rnd() < .03) ch2 = GLYPH[Math.floor(rnd() * GLYPH.length)]
+    g.fillStyle = `rgba(${Math.min(255, R + 40)},${Math.min(255, G + 30)},${Math.min(255, B + 30)},${Math.min(1, .25 + l * 1.25)})`; g.fillText(ch2, x + i * cw, y + j * ch)
+  }
+}
+// a word drawn in the pixel face, then re-drawn as glyphs where the letters are (SIE-style)
+function glyphWord(word, x, y, w, h, cell) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const cg = c.getContext('2d')
+  cg.fillStyle = '#fff'; cg.font = `700 ${h * .92}px Silkscreen`; cg.textBaseline = 'middle'; cg.textAlign = 'center'; cg.fillText(word, w / 2, h / 2)
+  const d = cg.getImageData(0, 0, w, h).data
+  g.font = `700 ${cell * 1.05}px JetBrains Mono`; g.textBaseline = 'top'
+  for (let j = 0; j < h; j += cell) for (let i = 0; i < w; i += cell * .62) {
+    const a = d[(Math.floor(j + cell / 2) * w + Math.floor(i)) * 4 + 3]; if (!a) { if (rnd() < .012) { g.fillStyle = 'rgba(255,120,70,.25)'; g.fillText(GLYPH[Math.floor(rnd() * GLYPH.length)], x + i, y + j) } continue }
+    const t = j / h; g.fillStyle = `rgba(${255},${Math.round(225 - t * 120)},${Math.round(205 - t * 150)},${.75 + rnd() * .25})`
+    g.fillText('#$%@&80'[Math.floor(rnd() * 7)], x + i, y + j)
+  }
+}
+function scan() { g.fillStyle = 'rgba(0,0,0,.22)'; for (let yy = 0; yy < H; yy += 3) g.fillRect(0, yy, W, 1) }
+function rain(n, area) { g.font = '500 14px JetBrains Mono'; for (let k = 0; k < n; k++) { const x = area[0] + rnd() * area[2], y0 = area[1] + rnd() * area[3], len = 3 + Math.floor(rnd() * 9); for (let m = 0; m < len; m++) { g.fillStyle = `rgba(255,110,60,${.35 * (1 - m / len)})`; g.fillText(GLYPH[Math.floor(rnd() * GLYPH.length)], x, y0 + m * 15) } } }
+const img = new Image(); img.src = 'tank_out/krabs-tank-mark-1500.png'
+img.onload = async () => {
+  await document.fonts.load('700 100px Silkscreen'); await document.fonts.load('500 20px JetBrains Mono'); bg()
+  if (K === 'avatar') { crab(img, 40, 70, 920, 860, 96, 58) }
+  if (K === 'banner') { rain(26, [0, 0, W, H]); glyphWord('KRABS', 60, 120, 860, 210, 13); crab(img, 900, 40, 560, 420, 72, 40)
+    g.font = '500 22px JetBrains Mono'; g.fillStyle = 'rgba(255,214,196,.85)'; g.fillText('> a tank run entirely by SI', 76, 360) }
+  if (K === 'og') { rain(18, [0, 0, W, H]); glyphWord('KRABS', 50, 120, 640, 170, 11); crab(img, 640, 60, 520, 470, 66, 42)
+    g.font = '500 22px JetBrains Mono'; g.fillStyle = 'rgba(255,214,196,.85)'; g.fillText('> a tank run entirely by SI', 64, 340) }
+  scan(); window.READY = true
+}
+</script></body></html>

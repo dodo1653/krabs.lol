@@ -18,6 +18,8 @@ const CRABS = [
   { id: 'granite', name: 'Shell', maker: 'IBM', model: '@cf/ibm-granite/granite-4.0-h-micro', label: 'Granite 4.0', style: 'only buys coins with deep liquidity, holds winners longer' },
   { id: 'gemma', name: 'Claw', maker: 'Google', model: '@cf/google/gemma-4-26b-a4b-it', label: 'Gemma 4', style: 'aggressive, sizes up when buys outnumber sells', think: true },
 ]
+const PRICE = { gpt: [0.35, 0.75], llama: [0.29, 2.25], mistral: [0.35, 0.56], qwen: [0.3, 1.0], granite: [0.017, 0.11], gemma: [0.1, 0.4], ops: [0.35, 0.56] }
+const OPERATOR = '@cf/mistralai/mistral-small-3.1-24b-instruct'
 const RULES = { maxPositions: 5, maxBuyPct: 30, minLiq: 15000, fee: 0.01, stopLoss: -0.6 }
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' }
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } })
@@ -47,8 +49,36 @@ export class Tank extends DurableObject {
       CREATE TABLE IF NOT EXISTS trades (t INTEGER, crab TEXT, side TEXT, mint TEXT, sym TEXT, sol REAL, price REAL, pnl REAL, why TEXT);
       CREATE TABLE IF NOT EXISTS thoughts (t INTEGER, crab TEXT, text TEXT);
       CREATE TABLE IF NOT EXISTS equity (t INTEGER, crab TEXT, v REAL);
-      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`)
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS brains (t INTEGER, who TEXT, model TEXT, tin INTEGER, tout INTEGER, usd REAL);
+      CREATE TABLE IF NOT EXISTS ops (t INTEGER, cycle INTEGER, text TEXT);`)
     for (const c of CRABS) this.sql.exec('INSERT OR IGNORE INTO crabs (id, cash) VALUES (?, ?)', c.id, START_SOL)
+  }
+  meter(who, model, r) {
+    const u = r?.usage || {}, tin = u.prompt_tokens || u.input_tokens || 0, tout = u.completion_tokens || u.output_tokens || 0, p = PRICE[who] || [0.3, 1]
+    this.sql.exec('INSERT INTO brains VALUES (?, ?, ?, ?, ?, ?)', Date.now(), who, model, tin, tout, (tin * p[0] + tout * p[1]) / 1e6)
+  }
+  costs() {
+    const by = this.sql.exec('SELECT who, COUNT(*) calls, SUM(tin) tin, SUM(tout) tout, SUM(usd) usd FROM brains GROUP BY who').toArray()
+    const today = this.sql.exec('SELECT COUNT(*) calls, SUM(usd) usd FROM brains WHERE t > ?', Date.now() - 864e5).one()
+    const total = by.reduce((a, b) => a + (b.usd || 0), 0)
+    return { total, today: today.usd || 0, callsToday: today.calls || 0, by }
+  }
+  // after a cycle the operator writes one line in its own voice: what happened, what it cost, who leads
+  async operate(results, coins) {
+    const prices = Object.fromEntries(coins.map((c) => [c.mint, c])), cycle = +(this.meta('cycle') || 0) + 1; this.meta('cycle', cycle)
+    const board = CRABS.map((c) => ({ c, b: this.book(c.id, prices) })).sort((a, b) => b.b.equity - a.b.equity)
+    const total = board.reduce((a, x) => a + x.b.equity, 0), cost = this.costs()
+    const turns = results.map((r) => { const c = CRABS.find((x) => x.id === r.crab); return `${c.name} (${c.label}): ${r.error ? 'no answer' : (r.done || []).map((d) => `${d.side} $${d.sym} ${d.sol.toFixed(2)} SOL`).join(', ') || 'no trade'}. Said: "${r.thought || ''}"` }).join('\n')
+    const facts = `Cycle ${cycle}. Tank equity ${total.toFixed(2)} SOL of 60 started (${((total / 60 - 1) * 100).toFixed(2)}%). Leader: ${board[0].c.name} ${((board[0].b.equity / 10 - 1) * 100).toFixed(1)}%. Last: ${board[5].c.name} ${((board[5].b.equity / 10 - 1) * 100).toFixed(1)}%. Thinking cost so far: $${cost.total.toFixed(4)}. Revenue: $0.00.\nThis cycle:\n${turns}`
+    let text = ''
+    try {
+      const r = await this.env.AI.run(OPERATOR, { messages: [{ role: 'system', content: 'You are krabs, the AI that runs a public tank of six AI traders. You write the tank log in first person. Rules: at most two short sentences, under 220 characters in total. Plain, exact, dry, a little wry. Name the crab and the coin. Use only the numbers you are given. End on a short observation. Never introduce yourself or say your name. Never hype, no emojis, no hashtags, no exclamation marks. Examples of the voice: "Pincer cut $PURRPS for a 0.25 SOL loss and bought more $AST. The tank is down 13% and the thinking cost two tenths of a cent." / "Shell finally bought something. Eleven cycles of patience, then 3 SOL into $FI." / "Nobody traded this cycle. Revenue is still zero, which at least is consistent."' }, { role: 'user', content: facts }], max_tokens: 120, temperature: 0.7 })
+      this.meter('ops', OPERATOR, r); text = String(r?.response ?? r?.choices?.[0]?.message?.content ?? '').trim().replace(/^"|"$/g, '')
+      text = text.split(/(?<=[.!?])s+(?=[A-Z$])/).slice(0, 2).join(' ').trim()
+    } catch {}
+    if (!text) text = `Cycle ${cycle}. ${board[0].c.name} leads at ${((board[0].b.equity / 10 - 1) * 100).toFixed(1)}%. Thinking has cost $${cost.total.toFixed(4)} so far.`
+    this.sql.exec('INSERT INTO ops VALUES (?, ?, ?)', Date.now(), cycle, text.slice(0, 400))
   }
   meta(k, v) { if (v === undefined) return this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]?.v; this.sql.exec('INSERT OR REPLACE INTO meta VALUES (?, ?)', k, String(v)) }
 
@@ -57,6 +87,8 @@ export class Tank extends DurableObject {
     if (u.pathname === '/state') return json(await this.state())
     if (u.pathname === '/feed') return json(this.feed(Math.min(200, +(u.searchParams.get('limit') || 60))))
     if (u.pathname === '/equity') return json(this.equitySeries())
+    if (u.pathname === '/ops') return json(this.sql.exec('SELECT * FROM ops ORDER BY t DESC LIMIT ?', Math.min(200, +(u.searchParams.get('limit') || 40))).toArray())
+    if (u.pathname === '/costs') return json(this.costs())
     if (u.pathname === '/tick-cron' && req.method === 'POST') { await this.tick(); return json({ ok: true }) }
     if (u.pathname === '/tick' && req.method === 'POST') {
       if (!this.env.ADMIN || req.headers.get('authorization') !== 'Bearer ' + this.env.ADMIN) return json({ error: 'no' }, 403)
@@ -113,6 +145,7 @@ export class Tank extends DurableObject {
     let out = null, raw = ''
     try {
       const r = await this.env.AI.run(cfg.model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: cfg.think ? 2600 : 700, temperature: 0.4 })
+      this.meter(cfg.id, cfg.model, r)
       const msg = r?.choices?.[0]?.message
       raw = typeof r === 'string' ? r : (r.response ?? msg?.content ?? '') || ''
       if (typeof raw !== 'string') raw = JSON.stringify(raw)
@@ -166,6 +199,7 @@ export class Tank extends DurableObject {
     const prices = Object.fromEntries(coins.map((c) => [c.mint, c])), now = Date.now()
     for (const c of CRABS) this.sql.exec('INSERT INTO equity VALUES (?, ?, ?)', now, c.id, this.book(c.id, prices).equity)
     this.sql.exec('DELETE FROM equity WHERE t < ?', now - 14 * 864e5); this.meta('last_tick', now)
+    await this.operate(results, coins)
     return { ok: true, results, coins: coins.length }
   }
 
@@ -174,9 +208,11 @@ export class Tank extends DurableObject {
     const crabs = CRABS.map((c) => {
       const b = this.book(c.id, prices), last = this.sql.exec('SELECT * FROM thoughts WHERE crab = ? ORDER BY t DESC LIMIT 1', c.id).toArray()[0]
       const tr = this.sql.exec('SELECT COUNT(*) n, SUM(CASE WHEN side = \'sell\' AND pnl > 0 THEN 1 ELSE 0 END) w, SUM(CASE WHEN side = \'sell\' THEN 1 ELSE 0 END) s FROM trades WHERE crab = ?', c.id).one()
-      return { id: c.id, name: c.name, maker: c.maker, model: c.label, style: c.style, ...b, pnl: b.equity / START_SOL - 1, trades: tr.n, winRate: tr.s ? tr.w / tr.s : null, thought: last?.text || '', thoughtAt: last?.t || 0, positions: b.positions.map((p) => ({ mint: p.mint, sym: p.sym, cost: p.cost, value: p.value, pnl: p.pnl, img: prices[p.mint]?.img || '' })) }
+      const br = this.sql.exec('SELECT COUNT(*) calls, SUM(usd) usd, SUM(tin) + SUM(tout) tok FROM brains WHERE who = ?', c.id).one()
+      return { brainUsd: br.usd || 0, brainCalls: br.calls || 0, brainTokens: br.tok || 0, id: c.id, name: c.name, maker: c.maker, model: c.label, style: c.style, ...b, pnl: b.equity / START_SOL - 1, trades: tr.n, winRate: tr.s ? tr.w / tr.s : null, thought: last?.text || '', thoughtAt: last?.t || 0, positions: b.positions.map((p) => ({ mint: p.mint, sym: p.sym, cost: p.cost, value: p.value, pnl: p.pnl, img: prices[p.mint]?.img || '' })) }
     }).sort((a, b) => b.equity - a.equity)
-    return { start: START_SOL, mode: 'paper', lastTick: +(this.meta('last_tick') || 0), coins: coins.length, crabs }
+    const cost = this.costs(), cycle = +(this.meta('cycle') || 0), op = this.sql.exec('SELECT * FROM ops ORDER BY t DESC LIMIT 1').toArray()[0] || null
+    return { cycle, brains: cost, operator: op, start: START_SOL, mode: 'paper', lastTick: +(this.meta('last_tick') || 0), coins: coins.length, crabs }
   }
   feed(limit) {
     const tr = this.sql.exec('SELECT * FROM trades ORDER BY t DESC LIMIT ?', limit).toArray().map((r) => ({ kind: 'trade', ...r }))
