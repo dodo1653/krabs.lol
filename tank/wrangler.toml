@@ -1,0 +1,18 @@
+name = "krabs-tank"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "TANK"
+class_name = "Tank"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Tank"]
+
+[triggers]
+crons = ["*/10 * * * *"]

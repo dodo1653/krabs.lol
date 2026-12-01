@@ -15,3 +15,12 @@ film3/chk/
 film3/node_modules/
 film3/three/
 film3/*.log
+tank/.admin-token
+tank/node_modules/
+tank/.wrangler/
+tank/*.log
+brand/tank_out/c1.png
+brand/tank_out/[a-e].png
+brand/tank_out/*.jpg
+serve.mjs
+brand/serve_brand.mjs

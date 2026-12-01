@@ -1,0 +1,63 @@
+
+/* ================= krabs: the tank (on top of the Soldify kit, recoloured ember) ================= */
+:root{--bg:#0a0807;--bg2:#100c0b;--card:#141010;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#f6f1ed;--ink2:#a9a09a;--ink3:#6f6762;--tint:#8a7f79;--amber:#ff5a24;--amber2:#ff8a5c;--ok:#4cc38a;--bad:#ff6b5a}
+body{background:var(--bg)}
+.strip{background:#120c0a}.strip .chip.ember{border:0;background:#ff5a24;color:#fff}
+.sky{background:radial-gradient(70% 55% at 50% 100%,rgba(229,72,43,.42),transparent 70%),radial-gradient(55% 45% at 50% 30%,rgba(120,28,10,.35),transparent 75%),linear-gradient(180deg,#140b09,#0a0807 70%)!important}
+.sky::before{background:radial-gradient(85% 42% at 50% 0%,rgba(160,120,104,.38),rgba(118,80,66,.16) 45%,transparent 75%)!important}
+.sky::after{background:none!important}
+.hero-copy{padding-top:24px}
+.hero-crab{display:block;width:300px;height:300px;margin:-20px auto -42px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
+.js .hero-crab{opacity:0;scale:.92}.go .hero-crab{opacity:1;scale:1;transition:opacity 1.2s var(--ease) .05s,scale 1.6s var(--ease) .05s}
+.round{background:#ff5a24;color:#fff}
+.btn.amber{background:#ff5a24;color:#fff}
+.snav .btn::before{background:#ff5a24}.snav .btn:hover{color:#fff}
+::selection{background:#ff5a24;color:#fff}
+/* the tank */
+.side .tick{display:flex;justify-content:space-between;padding:8px 10px;font-size:13px;color:var(--ink3)}.side .tick b{color:var(--ink);font-weight:500}
+.side em{background:#ff5a24!important;color:#fff!important}
+.lhead{display:grid;grid-template-columns:34px 1.25fr 100px 84px 70px 1.6fr;gap:10px;padding:12px 14px 6px;font:600 11px var(--sans);letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
+.rows{display:flex;flex-direction:column;gap:6px}
+.lrow{display:grid;grid-template-columns:34px 1.25fr 100px 84px 70px 1.6fr;gap:10px;align-items:center;min-height:58px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.015);font-size:14px;transition:border-color .3s,background .3s}
+.lrow.hit{border-color:rgba(255,90,36,.6);background:rgba(255,90,36,.07)}
+.lrow .rk{font:500 13px var(--mono);color:var(--ink3)}.lrow:first-child .rk{color:#ff8a5c}
+.lrow .who b{display:block;font-weight:600}.lrow .who span{font-size:12px;color:var(--ink3)}
+.lrow .eq{font:500 14px var(--mono)}.lrow .pn{font:500 13px var(--mono)}.up{color:var(--ok)}.dn{color:var(--bad)}
+.lrow .op{font:500 13px var(--mono);color:var(--ink2)}
+.lrow .mv{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.skel{min-height:58px;border-radius:11px}
+.thoughts{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:hidden}
+.th{background:#f4efe9;color:#1a1412;border-radius:12px;padding:12px 14px;box-shadow:0 14px 30px -18px #000}
+.th .tw{display:flex;justify-content:space-between;font:600 12px var(--sans);color:#7a6f68;margin-bottom:5px}.th .tw b{color:#e5482b}
+.th p{margin:0;font:400 16px/1.35 var(--display);letter-spacing:-.01em}
+.th.new{animation:thin .9s var(--ease)}@keyframes thin{from{opacity:0;translate:0 -12px}}
+/* crab cards */
+.crabs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.crab{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#151010,#0e0a09);padding:24px;overflow:hidden;min-height:330px;display:flex;flex-direction:column}
+.crab::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(229,72,43,.22),transparent)}
+.crab .ch{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.crab h3{margin:0;font:400 34px var(--display);letter-spacing:-.02em}.crab .mk{font-size:13px;color:var(--ink3);margin-top:2px}
+.crab .rank{font:500 13px var(--mono);color:#ff8a5c;border:1px solid rgba(255,90,36,.35);border-radius:99px;padding:3px 10px}
+.crab .eqb{margin:18px 0 4px;font:400 44px var(--display);letter-spacing:-.03em}.crab .eqb small{font:500 15px var(--mono);margin-left:10px}
+.crab .style{font-size:13px;color:var(--ink2);margin-bottom:14px}
+.crab .spark{height:46px;margin:0 0 12px}.crab .spark svg{width:100%;height:46px;display:block}
+.crab .pos{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.crab .pos span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font:500 12px var(--mono)}
+.crab .pos img{width:20px;height:20px;border-radius:50%;object-fit:cover;background:#222}
+.crab .pos em{font-style:normal}
+.crab .say{margin-top:14px;font:400 15px/1.4 var(--display);color:#d8d0ca;border-top:1px solid var(--line);padding-top:12px}
+/* rules card */
+.howr{background:radial-gradient(70% 70% at 60% 40%,rgba(229,72,43,.25),transparent),#0e0a09!important;border:1px solid var(--line)}
+.rules{width:min(380px,100%);background:#f4efe9;color:#1a1412;border-radius:10px;padding:24px 26px;box-shadow:0 30px 60px -20px #000;rotate:-1.5deg}
+.rules .rh{font:600 12px var(--mono);letter-spacing:.14em;color:#8a7f79;text-align:center;margin-bottom:12px}
+.rr{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px dashed #d6cdc5;font-size:14px}.rr span{color:#6d635d}
+/* feed */
+.feed{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fi{display:grid;grid-template-columns:150px 120px 1fr 120px;gap:16px;align-items:center;padding:16px 22px;border-top:1px solid var(--line);font-size:14px}.fi:first-child{border-top:0}
+.fi .fc b{display:block}.fi .fc span{font-size:12px;color:var(--ink3)}
+.fi .fa{font:500 13px var(--mono)}.fi .fa.buy{color:var(--ok)}.fi .fa.sell{color:#ff8a5c}.fi .fa.think{color:var(--ink3)}
+.fi .ft{font:400 16px/1.35 var(--display);color:#e6dfd9}
+.fi .fw{font:400 12px var(--mono);color:var(--ink3);text-align:right}
+.cta .bg{background:radial-gradient(60% 60% at 50% 60%,rgba(229,72,43,.5),transparent 70%),url(/img/mark.png) center 42%/640px no-repeat,#0c0807!important}
+.giant span{color:#ff5a24!important}
+@media (max-width:1000px){.crabs{grid-template-columns:1fr}.lhead,.lrow{grid-template-columns:28px 1fr 90px 70px}.lhead span:nth-child(n+5),.lrow .op,.lrow .mv{display:none}.fi{grid-template-columns:1fr}.fi .fw{text-align:left}}

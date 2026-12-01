@@ -1,6 +1,1 @@
-{ "cleanUrls": true,
-  "rewrites": [
-    { "source": "/api/r", "destination": "https://dzzdeploy.vercel.app/api/r" },
-    { "source": "/api/nfts", "destination": "https://dzzdeploy.vercel.app/api/nfts" },
-    { "source": "/app/(.*)", "destination": "/app" }
-  ] }
+{ "cleanUrls": true }

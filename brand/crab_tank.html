@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#080808;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/jsm/"}}</script></head><body>
+<script type="module">
+// krabs tank mark: the v4 way of building (ember plates sliced through a body, white AI eyes lit hot, ember glass, bloom on near-black),
+// made into a crab: a wide carapace of plates, the two white eye bars raised on stalks, two pincers on bent arms, short legs.
+// ?w=&h=&ay= (camera yaw) &ey= (camera height) &sc= &open= (claw gape) &bloom=
+import * as THREE from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+const Q = new URLSearchParams(location.search), n = (k, d) => +(Q.get(k) ?? d)
+const W = n('w', 1000), H = n('h', 1000)
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: !!Q.get('alpha') })
+renderer.setPixelRatio(1); renderer.setSize(W, H)
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = n('exp', 1.0); renderer.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene()
+if (!Q.get('alpha')) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d')
+  g.fillStyle = '#070606'; g.fillRect(0, 0, 1024, 1024)
+  const gr = g.createRadialGradient(n('gx', 580), n('gy', 520), 10, n('gx', 580), n('gy', 520), 640); gr.addColorStop(0, 'rgba(120,28,10,' + n('halo', .5) + ')'); gr.addColorStop(.5, 'rgba(50,12,6,.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t }
+{ const r = new THREE.Scene(); r.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x050303, side: THREE.BackSide })))
+  const p = (c, s, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); r.add(m) }
+  p(new THREE.Color(0xff5a24).multiplyScalar(n('env', 6)), [3, 9], [4.9, 0, -1], [0, -Math.PI / 2, 0])
+  p(new THREE.Color(0xff8a50).multiplyScalar(n('env', 6) * .6), [2, 6], [2, 1, -4.9], [0, 0, 0])
+  p(new THREE.Color(0xffd0b0).multiplyScalar(1.4), [1.8, 1.2], [-2, 3, 4.9], [0, Math.PI, 0])
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(r, 0.03).texture }
+
+const outer = new THREE.Group(); outer.scale.setScalar(n('sc', 1)); scene.add(outer)
+// the carapace outline: wide, a soft point at each side, a gentle front notch, flatter back
+const shell = new THREE.Shape(), SW = n('sw', 1.22), SH = n('sh', .82)
+shell.moveTo(-SW, .02); shell.bezierCurveTo(-SW * .98, SH * .62, -SW * .52, SH, 0, SH * .94); shell.bezierCurveTo(SW * .52, SH, SW * .98, SH * .62, SW, .02)
+shell.bezierCurveTo(SW * .9, -SH * .55, SW * .5, -SH * .8, 0, -SH * .74); shell.bezierCurveTo(-SW * .5, -SH * .8, -SW * .9, -SH * .55, -SW, .02)
+const N = n('N', 15), GAPZ = n('gz', .12)
+const plate = new THREE.ExtrudeGeometry(shell, { depth: n('pd', .035), bevelEnabled: true, bevelThickness: .016, bevelSize: .016, bevelSegments: 8, curveSegments: 160 })
+plate.center(); plate.computeVertexNormals()
+const gc = document.createElement('canvas'); gc.width = 512; gc.height = 4; { const g = gc.getContext('2d'), gr = g.createLinearGradient(0, 0, 512, 0)
+  gr.addColorStop(0, '#000000'); gr.addColorStop(n('g1', .36), '#1c0402'); gr.addColorStop(.66, '#7a1406'); gr.addColorStop(.86, '#e0451a'); gr.addColorStop(.96, '#ff9a66'); gr.addColorStop(1, '#ffd2b4'); g.fillStyle = gr; g.fillRect(0, 0, 512, 4) }
+const grad = new THREE.CanvasTexture(gc); grad.colorSpace = THREE.SRGBColorSpace
+const pb = new THREE.Box3().setFromBufferAttribute(plate.attributes.position); grad.repeat.set(1 / (pb.max.x - pb.min.x), 1); grad.offset.set(-pb.min.x / (pb.max.x - pb.min.x), 0)
+const mat = new THREE.MeshPhysicalMaterial({ color: 0x1a0704, roughness: n('rough', .3), metalness: .1, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.5 })
+for (let i = 0; i < N; i++) {
+  const u = (i - (N - 1) / 2) / ((N - 1) / 2), k = Math.sqrt(Math.max(0.02, 1 - u * u * n('curve', .9)))
+  const mm = mat.clone(); mm.emissive = new THREE.Color(0xffffff); mm.emissiveMap = grad; mm.emissiveIntensity = n('em', 1.6) * (0.35 + 0.65 * Math.pow(1 - i / (N - 1), 1.3))
+  const m = new THREE.Mesh(plate, mm); m.scale.set(k, k * n('dome', 1), 1); m.position.z = (i - (N - 1) / 2) * GAPZ; outer.add(m)
+}
+const front = ((N - 1) / 2) * GAPZ
+// ember glass for stalks, arms, claws and legs
+const hp = mat.clone(); hp.emissive = new THREE.Color(0xff4a1a); hp.emissiveIntensity = n('hpe', .55); hp.color = new THREE.Color(0x2a0a05)
+const tube = (pts, r, m = hp) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 96, r, 20, false), m)); const e = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); e.position.copy(c.getPoint(1)); g.add(e); const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); s.position.copy(c.getPoint(0)); g.add(s); outer.add(g); return g }
+// eye stalks rising from the front of the shell, the white bars on top
+const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(n('eyeb', 2.2)), toneMapped: false })
+const EX = n('ex', .3), EY = n('eyy', 1.32)
+for (const sx of [-1, 1]) {
+  tube([[sx * EX * .7, SH * .6, front * .55], [sx * EX * .85, SH * .95, front * .7], [sx * EX, EY - .2, front * .75]], n('st', .05))
+  const e = new THREE.Mesh(new THREE.CapsuleGeometry(n('ew', .085), n('eh', .3), 8, 24), eyeMat); e.position.set(sx * EX, EY, front * .75); outer.add(e)
+}
+// arms bend out and up; each ends in a pincer: a fat upper jaw and a slimmer lower jaw, a gap between them
+const OPEN = n('open', .42)
+for (const sx of [-1, 1]) {
+  tube([[sx * SW * .78, -.08, front * .3], [sx * (SW + .32), -.02, front * .55], [sx * (SW + .52), .38, front * .7]], n('ar', .085))
+  const claw = new THREE.Group(); claw.position.set(sx * (SW + .56), .48, front * .72); outer.add(claw)
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(.27, 32, 24), hp); palm.scale.set(1.05, 1.25, .9); claw.add(palm)
+  const jaw = (ang, len, r, curl) => { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12, a = ang + curl * t; pts.push(new THREE.Vector3(Math.cos(a) * len * t * sx, Math.sin(a) * len * t + .08, 0)) }
+    const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 64, r, 18, false), pos = g.attributes.position, v = new THREE.Vector3()
+    // taper: pull each ring toward the centre line as it runs to the tip
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const seg = Math.floor(i / 19) / 64, ctr = c.getPoint(Math.min(1, seg)); v.sub(ctr).multiplyScalar(1 - .78 * seg).add(ctr); pos.setXYZ(i, v.x, v.y, v.z) }
+    g.computeVertexNormals(); const m = new THREE.Mesh(g, hp); claw.add(m); const tip = new THREE.Mesh(new THREE.SphereGeometry(r * .24, 16, 12), hp); tip.position.copy(c.getPoint(1)); claw.add(tip) }
+  jaw(Math.PI / 2 + .05 - OPEN * .5, .78, .15, -1.05)
+  jaw(-.05 - OPEN * .4, .56, .12, .55)
+}
+// three short legs a side, tucked under the shell
+for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
+  const z = front * (-.55 + i * .5), y0 = -.3 - i * .05
+  tube([[sx * SW * .6, y0, z], [sx * (SW * 1.0 + i * .08), y0 - .1, z * 1.1], [sx * (SW * 1.12 + i * .16), y0 - .55, z * 1.2]], n('lr', .06))
+}
+outer.rotation.set(n('rx', 0) * Math.PI / 180, n('ry', 0) * Math.PI / 180, n('rz', 0) * Math.PI / 180)
+const rim = new THREE.DirectionalLight(0xff4a1a, n('glow', 9)); rim.position.set(6, 1.5, -5); scene.add(rim)
+const rim2 = new THREE.DirectionalLight(0xff7a3a, n('glow', 9) * .45); rim2.position.set(4, -3, -2); scene.add(rim2)
+const key = new THREE.DirectionalLight(0xffe0d0, n('key', .4)); key.position.set(-4, 3, 6); scene.add(key)
+const cam = new THREE.PerspectiveCamera(28, W / H, .1, 100), ay = n('ay', -30) * Math.PI / 180
+cam.position.set(Math.sin(ay) * 14, n('ey', 1.6), Math.cos(ay) * 14); cam.lookAt(n('lx', 0), n('ly', .25), 0)
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam))
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), n('bloom', .35), .5, n('thr', .85))); comp.addPass(new OutputPass())
+window.renderFrame = () => comp.render()
+renderFrame(); window.READY = true
+</script></body></html>
