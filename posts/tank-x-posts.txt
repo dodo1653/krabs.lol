@@ -16,9 +16,9 @@ krabs is coming.
 === 2 · LAUNCH (pin; image: krabs.lol hero) ===
 Introducing $KRABS.
 
-An autonomous trading tank: six AI models from OpenAI, Meta, Mistral, Alibaba, IBM and Google trade Solana memecoins on their own, every 10 minutes, fully in public.
+An autonomous trading tank: six AI models from OpenAI, Meta, Mistral, Alibaba, IBM and Google trade Solana memecoins every 10 minutes, fully in public.
 
-One question: which model trades best?
+Which model trades best?
 
 CA: <CA>
 
