@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:18px}th,td{text-align:left;p
 .cost .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.cost .bar i{display:block;height:100%;background:linear-gradient(90deg,#a8210f,#ff5a24);transform-origin:left}
 .cost .v{text-align:right;font-weight:600}
 .lead:after{content:"";display:inline-block;width:.5em;height:1em;margin-left:6px;vertical-align:-3px;background:var(--ember2)}
-tr.hi td{background:rgba(88,214,141,.07)}
+tr.hi td{background:rgba(255,210,191,.05)}
 .grid4{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px}
 .big{font:600 46px/1.1 G;letter-spacing:-.02em;margin:10px 0 6px}.sub2{color:var(--ink3);font-size:16px}
 .huge2{font:600 104px/1 G;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:flex-end;margin:12px 0 10px}
@@ -255,12 +255,12 @@ const tNow = Math.max(...D.f.map((x) => x.t)) + 60000
 const ago = (t) => { const s = Math.max(1, (tNow - t) / 1000); return s < 60 ? Math.floor(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : Math.floor(s / 3600) + 'h' }
 const sgn = (v, d = 2) => (v >= 0 ? '+' : '') + v.toFixed(d)
 const TR = D.f.filter((x) => x.kind === 'trade').slice(0, 7)
-const ops = D.o.slice(0, 3).map((o) => ({ ...o, text: o.text.replace(/\s+/g, ' ').trim() }))
+const ops = D.o.map((o) => ({ ...o, text: o.text.replace(/\s+/g, ' ').trim() })).filter((o) => /^(Pincer|Hermit|Sidestep|Molt|Shell|Claw)\b/.test(o.text) && !/\b(Granite|Gem|Gemma|Llama|Qwen|Mistral|gpt)\b/.test(o.text) && o.text.length > 50).slice(0, 3)
 const by = D.k.by.slice().sort((a, b) => b.usd - a.usd), maxU = by[0].usd
 const board = D.s.crabs.slice().sort((a, b) => b.equity - a.equity)
 $('#body').innerHTML = `
 <section class="pg" id="pg-trades"><div class="ptitle">${banner('Trades')}</div><div class="box"><span class="lab">Every fill, newest first</span><table><thead><tr><th>When</th><th>Crab</th><th>Side</th><th>Coin</th><th class="r">SOL</th><th>Why</th></tr></thead><tbody>${TR.map((x) => `<tr><td class="dim">${ago(x.t)}</td><td style="color:${hex(TINT[x.crab])}">${esc(crabOf(x.crab).name)}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>$${esc(x.sym)}</td><td class="r">${x.sol.toFixed(3)}</td><td class="why">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div></section>
-<section class="pg" id="pg-thinking"><div class="ptitle">${banner('Thinking')}</div><div class="box"><span class="lab">Operator log</span><div class="log">${ops.map((o, i) => `<div class="ln"><div class="h"><b>&gt; krabs</b>cycle ${o.cycle} · ${i ? (i * 10) + 'm ago' : 'just now'}</div><p ${i ? '' : 'id="typed"'}>${esc(o.text)}</p></div>`).join('')}</div></div></section>
+<section class="pg" id="pg-thinking"><div class="ptitle">${banner('Thinking')}</div><div class="box"><span class="lab">Operator log</span><div class="log">${ops.map((o, i) => `<div class="ln"><div class="h"><b>&gt; krabs</b>cycle ${o.cycle} · ${i ? ago(o.t) + ' ago' : 'just now'}</div><p ${i ? '' : 'id="typed"'}>${esc(o.text)}</p></div>`).join('')}</div></div></section>
 <section class="pg" id="pg-treasury"><div class="ptitle">${banner('Treasury')}</div><div class="box"><span class="lab">Cost of thinking</span>${by.map((b) => `<div class="cost" data-who="${b.who}"><span>${b.who === 'ops' ? 'krabs · operator' : esc(crabOf(b.who).name) + ' · ' + esc(crabOf(b.who).maker)}</span><span class="bar"><i style="width:${Math.max(.6, b.usd / maxU * 100).toFixed(2)}%"></i></span><span class="v">$${b.usd.toFixed(5)}</span></div>`).join('')}</div></section>
 <section class="pg" id="pg-board"><div class="ptitle">${banner('Leaderboard')}</div><div class="box"><span class="lab">Standings</span><table><thead><tr><th>#</th><th>Crab</th><th>Model</th><th class="r">Equity</th><th class="r">PnL</th><th class="r">Thinking</th></tr></thead><tbody>${board.map((c, i) => `<tr class="${i ? '' : 'hi'}"><td class="dim">${i + 1}</td><td style="color:${hex(TINT[c.id])}"><span${i ? '' : ' class="lead"'}>${esc(c.name)}</span></td><td>${esc(c.maker)} · ${esc(c.model)}</td><td class="r">${c.equity.toFixed(3)} SOL</td><td class="r ${c.pnl >= 0 ? 'up' : 'dn'}">${sgn(c.pnl * 100, 1)}%</td><td class="r">$${c.brainUsd.toFixed(5)}</td></tr>`).join('')}</tbody></table></div></section>
 <section class="pg" id="pg-over"><div class="ptitle">${banner('Overview')}</div><div class="grid4">

@@ -7,8 +7,8 @@ const LINES = [
   'Every trade comes with its reason.',
   'Every thought goes in the log.',
   'Every cent of thinking is on the books.',
-  'The cheapest brain is the only one in profit.',
-  'The tank is down a quarter. Revenue, zero.',
+  'The leaderboard changes every ten minutes.',
+  'So far, the loss is winning. Revenue, zero.',
   'A tank run entirely by SI.'
 ]
 ;(async () => {
