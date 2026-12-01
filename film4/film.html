@@ -1,0 +1,365 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- krabs tank launch film (Tacit v2 standard). The operator speaks in the first person.
+     0-6.6 a glass tank on a mirror floor, six crabs inside, one per model, labels as the camera tracks along them
+     6.6 drop: the ember crab builds, KRABS types in · 9.5-24 the real console on a 3D plane, a cursor clicks the tabs,
+     the pill springs, pages swap the way the site does: Trades, Thinking, Treasury, Leaderboard, Overview (all real figures)
+     24 the crab, KRABS, the line. No URL. -->
+<script type="importmap">{ "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/jsm/" } }</script>
+<style>
+@font-face{font-family:G;src:url(fonts/Geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:PX;src:url(fonts/Silkscreen-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:PX;src:url(fonts/Silkscreen-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:JB;src:url(fonts/JBMono.woff2) format('woff2');font-weight:100 900}
+:root{--bg:#0b0807;--ink:#f3ece6;--ink2:#a89d96;--ink3:#6c625c;--ember:#ff5a24;--ember2:#ff8a5c;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--up:#58d68d;--dn:#ff5d4d}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070505;color:var(--ink);font-family:JB,monospace}
+canvas#c{position:absolute;inset:0}
+.layer{position:absolute;inset:0;pointer-events:none}
+.sc{position:absolute;inset:0;opacity:0}
+.mask{overflow:hidden;display:inline-block;padding:0 .06em;vertical-align:top}.mask>span{display:inline-block;will-change:transform}
+.cap{position:absolute;left:0;right:0;top:120px;text-align:center}
+.huge{font:700 96px/1.05 PX;letter-spacing:.01em;color:#fff4ee;filter:drop-shadow(0 0 22px rgba(255,120,70,.28)) drop-shadow(4px 4px 0 rgba(255,90,36,.4))}
+.huge em{font-style:normal;color:var(--ember2)}
+.lbl{position:absolute;transform:translate(-50%,-100%);text-align:center;opacity:0;white-space:nowrap}
+.lbl b{display:block;font:700 26px PX;letter-spacing:.02em}.lbl span{display:block;font:500 17px JB;color:#cfc4bd;margin-top:4px}
+.lbl i{display:block;width:1px;height:46px;margin:10px auto 0;background:linear-gradient(rgba(255,255,255,.5),transparent)}
+.vig{position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 50%,transparent 55%,#000000b8 100%);pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;pointer-events:none}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+/* mark / end type */
+.mk{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+.mk svg{width:880px;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,90,36,.35))}
+.mk .line{font:500 40px JB;color:#e9ddd5;margin-top:34px;letter-spacing:.01em}.mk .line i{display:inline-block;width:.55em;height:1em;background:var(--ember2);vertical-align:-4px;margin-left:6px}
+.banner-shadow{fill:none;stroke:#c2471b;stroke-width:1.4}.banner-shadow.b2{stroke:#7d2a10}
+/* the console plane */
+.stage3d{position:absolute;inset:0;perspective:2000px;display:flex;align-items:center;justify-content:center}
+.console{width:1600px;height:940px;flex:none;transform-style:preserve-3d;background:#0b0807;border:1.5px solid rgba(255,255,255,.1);border-radius:22px;overflow:hidden;position:relative;box-shadow:0 80px 180px -40px #000,0 0 0 1px rgba(255,90,36,.18),0 0 120px -30px rgba(255,90,36,.3)}
+.console:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.top{display:grid;grid-template-columns:220px 1fr auto;align-items:center;gap:18px;height:84px;padding:0 36px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font:700 26px PX;color:#fff4ee}.brand img{width:36px;height:36px;border-radius:8px}
+.tabs{justify-self:center;position:relative;display:flex;gap:4px;padding:5px;border:1px solid var(--line2);border-radius:12px}
+.tabs a{position:relative;z-index:1;display:flex;align-items:center;gap:9px;height:44px;padding:0 17px;border-radius:8px;color:var(--ink2);font-size:17px}
+.tabs a i{font-style:normal;color:var(--ink3);font-size:14px}.tabs a.on{color:#1a0c06;font-weight:700}.tabs a.on i{color:#a04a26}
+.pill{position:absolute;left:0;top:5px;bottom:5px;border-radius:8px;background:#ffd2bf;box-shadow:0 0 24px rgba(255,90,36,.32);z-index:0}
+.topr{display:flex;gap:22px;font-size:15px;color:var(--ink3)}.topr b{color:var(--ink);font:600 18px G;margin-left:6px}
+.body{position:relative;height:calc(100% - 84px)}
+.pg{position:absolute;inset:0;padding:34px 48px;opacity:0}
+.ptitle{height:86px;margin-bottom:30px}.ptitle svg{height:86px;width:auto;display:block;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,90,36,.3))}
+.box{position:relative;border:1px solid var(--line2);border-radius:14px;padding:24px 24px 20px}
+.box>.lab{position:absolute;top:-12px;left:18px;padding:0 7px;background:var(--bg);color:var(--ember2);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:18px}th,td{text-align:left;padding:15px 12px;border-top:1px solid var(--line)}th{color:var(--ink3);font-weight:500;font-size:15px;border-top:0}td.r,th.r{text-align:right}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;font-size:15px}.tag.buy{background:rgba(88,214,141,.12);color:var(--up)}.tag.sell{background:rgba(255,138,92,.13);color:var(--ember2)}
+.why{color:#e6dcd5;max-width:640px}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--ink3)}
+.log .ln{padding:18px 0;border-top:1px solid var(--line)}.log .ln:first-child{border-top:0}
+.log .h{color:var(--ember2);font-size:16px}.log .h b{color:#fff4ee;margin-right:10px}.log p{margin-top:8px;font-size:24px;line-height:1.5;color:#efe5de}
+.tcaret{display:inline-block;width:.55em;height:1em;margin-left:3px;vertical-align:-3px;background:var(--ember2)}
+.cost{display:grid;grid-template-columns:300px 1fr 190px;gap:22px;align-items:center;padding:15px 0;border-top:1px solid var(--line);font-size:19px}.cost:first-of-type{border-top:0}
+.cost .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.cost .bar i{display:block;height:100%;background:linear-gradient(90deg,#a8210f,#ff5a24);transform-origin:left}
+.cost .v{text-align:right;font-weight:600}
+.lead:after{content:"";display:inline-block;width:.5em;height:1em;margin-left:6px;vertical-align:-3px;background:var(--ember2)}
+tr.hi td{background:rgba(88,214,141,.07)}
+.grid4{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px}
+.big{font:600 46px/1.1 G;letter-spacing:-.02em;margin:10px 0 6px}.sub2{color:var(--ink3);font-size:16px}
+.huge2{font:600 104px/1 G;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:flex-end;margin:12px 0 10px}
+.rd{display:inline-block;height:1em;overflow:hidden}.rc{display:flex;flex-direction:column}.rc span{display:block;height:1em;line-height:1}
+.cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:30;transform-origin:4px 4px}
+</style></head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div class="layer">
+  <div class="sc" id="s-tank"><div class="cap"><span class="mask"><span class="huge" id="word"></span></span></div><div id="lbls"></div></div>
+  <div class="sc" id="s-mark"><div class="mk" style="top:770px" id="mk1"></div></div>
+  <div class="sc" id="s-ui"><div class="stage3d"><div class="console" id="con">
+    <header class="top"><div class="brand"><img src="img/icon.png" alt="">krabs</div>
+      <nav class="tabs" id="tabs"><span class="pill" id="pill"></span><a data-r="over"><i>1</i>Overview</a><a><i>2</i>Crabs</a><a data-r="trades"><i>3</i>Trades</a><a data-r="thinking"><i>4</i>Thinking</a><a data-r="treasury"><i>5</i>Treasury</a><a data-r="board"><i>6</i>Leaderboard</a></nav>
+      <div class="topr"><span>Tank<b id="topEq">45.17</b></span><span>Thinking<b id="topTh">$0.020</b></span></div></header>
+    <div class="body" id="body"></div>
+    <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9.6-7.3 1.6L9.4 20z" fill="#fff" stroke="#140c0a" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div></div></div>
+  <div class="sc" id="s-end"><div class="mk" style="top:700px" id="mk2"></div></div>
+</div>
+<div class="scan"></div>
+<div class="vig"></div>
+<svg class="grain" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+<script type="module">
+import * as THREE from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const cl = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, k) => a + (b - a) * k
+const ex = (x) => { x = cl(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x) }
+const qio = (x) => { x = cl(x); return x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2 }
+const sio = (x) => { x = cl(x); return x * x * (3 - 2 * x) }
+// the site's tab spring (k 520, c 40, m 1) in closed form
+const springK = (t) => { if (t <= 0) return 0; const w = Math.sqrt(520), z = 40 / (2 * w), wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)) }
+const reveal = (el, t, a, d = .5) => { const k = ex((t - a) / d); el.style.transform = `translateY(${(1 - k) * 105}%)`; return k }
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const D = await (await fetch('data.json')).json()
+const TINT = { gpt: 0xececec, llama: 0x6ca0ff, mistral: 0xff963c, qwen: 0xb080ff, granite: 0x5ad2dc, gemma: 0xff6ea0 }
+const hex = (n) => '#' + n.toString(16).padStart(6, '0')
+const crabOf = (id) => D.s.crabs.find((c) => c.id === id)
+
+// ================================================================ timeline
+const S = { tank: [0, 6.6], mark: [6.6, 9.5], ui: [9.5, 24.0], end: [24.0, 27.6] }
+const on = (k, t) => t >= S[k][0] && t < S[k][1]
+const PAGES = [['trades', 9.5], ['thinking', 12.0], ['treasury', 14.3], ['board', 17.1], ['over', 20.4]]
+
+// ================================================================ three
+const W = 1920, H = 1080
+const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace
+const scene = new THREE.Scene()
+{ const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#070505'; g.fillRect(0, 0, 1024, 1024)
+  const gr = g.createRadialGradient(512, 470, 10, 512, 470, 620); gr.addColorStop(0, 'rgba(110,26,10,.55)'); gr.addColorStop(.55, 'rgba(40,10,5,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t }
+{ const r = new THREE.Scene(); r.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x050303, side: THREE.BackSide })))
+  const p = (c, s, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); r.add(m) }
+  p(new THREE.Color(0xff5a24).multiplyScalar(5), [3, 9], [4.9, 0, -1], [0, -Math.PI / 2, 0]); p(new THREE.Color(0xff8a50).multiplyScalar(3), [2, 6], [2, 1, -4.9], [0, 0, 0]); p(new THREE.Color(0xffd0b0).multiplyScalar(1.6), [3, 1.4], [-2, 3, 4.9], [0, Math.PI, 0])
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(r, .03).texture }
+const cam = new THREE.PerspectiveCamera(30, W / H, .05, 200)
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam))
+const bokeh = new BokehPass(scene, cam, { focus: 6, aperture: .0025, maxblur: .012 }); composer.addPass(bokeh)
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .35, .5, .85); composer.addPass(bloom); composer.addPass(new OutputPass())
+
+// ---------------------------------------------------------------- the crab (brand/crab_tank.html), one per tint
+const SW = 1.22, SH = .82, N = 13, GAPZ = .12
+const shell = new THREE.Shape()
+shell.moveTo(-SW, .02); shell.bezierCurveTo(-SW * .98, SH * .62, -SW * .52, SH, 0, SH * .94); shell.bezierCurveTo(SW * .52, SH, SW * .98, SH * .62, SW, .02)
+shell.bezierCurveTo(SW * .9, -SH * .55, SW * .5, -SH * .8, 0, -SH * .74); shell.bezierCurveTo(-SW * .5, -SH * .8, -SW * .9, -SH * .55, -SW, .02)
+const plateGeo = new THREE.ExtrudeGeometry(shell, { depth: .035, bevelEnabled: true, bevelThickness: .016, bevelSize: .016, bevelSegments: 6, curveSegments: 120 }); plateGeo.center(); plateGeo.computeVertexNormals()
+const pb = new THREE.Box3().setFromBufferAttribute(plateGeo.attributes.position)
+function gradTex(tint) {
+  const c = new THREE.Color(tint), gc = document.createElement('canvas'); gc.width = 512; gc.height = 4; const g = gc.getContext('2d'), gr = g.createLinearGradient(0, 0, 512, 0)
+  const s = (k) => '#' + c.clone().multiplyScalar(k).getHexString(), wt = (k) => '#' + c.clone().lerp(new THREE.Color(1, 1, 1), k).getHexString()
+  gr.addColorStop(0, '#000'); gr.addColorStop(.36, s(.08)); gr.addColorStop(.66, s(.42)); gr.addColorStop(.86, s(.95)); gr.addColorStop(.96, wt(.45)); gr.addColorStop(1, wt(.75)); g.fillStyle = gr; g.fillRect(0, 0, 512, 4)
+  const t = new THREE.CanvasTexture(gc); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / (pb.max.x - pb.min.x), 1); t.offset.set(-pb.min.x / (pb.max.x - pb.min.x), 0); return t
+}
+const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(2.2), toneMapped: false, transparent: true })
+function makeCrab(tint, em = 1.6) {
+  const root = new THREE.Group(), grad = gradTex(tint), plates = [], parts = []
+  const base = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(tint).multiplyScalar(.09), roughness: .3, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.5 })
+  for (let i = 0; i < N; i++) {
+    const u = (i - (N - 1) / 2) / ((N - 1) / 2), k = Math.sqrt(Math.max(.02, 1 - u * u * .9)), m2 = base.clone()
+    m2.emissive = new THREE.Color(0xffffff); m2.emissiveMap = grad; m2.emissiveIntensity = em * (.35 + .65 * Math.pow(1 - i / (N - 1), 1.3))
+    const m = new THREE.Mesh(plateGeo, m2); m.scale.set(k, k, 1); m.userData.z = (i - (N - 1) / 2) * GAPZ; m.position.z = m.userData.z; root.add(m); plates.push(m)
+  }
+  const front = ((N - 1) / 2) * GAPZ
+  const hp = base.clone(); hp.emissive = new THREE.Color(tint); hp.emissiveIntensity = .55; hp.color = new THREE.Color(tint).multiplyScalar(.14)
+  const tube = (g, pts, r) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 64, r, 16, false), hp)); const e = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), hp); e.position.copy(c.getPoint(1)); g.add(e) }
+  const stalks = new THREE.Group(); root.add(stalks); parts.push(stalks)
+  for (const sx of [-1, 1]) { tube(stalks, [[sx * .21, SH * .6, front * .55], [sx * .255, SH * .95, front * .7], [sx * .3, 1.12, front * .75]], .05); const e = new THREE.Mesh(new THREE.CapsuleGeometry(.085, .3, 8, 20), eyeMat); e.position.set(sx * .3, 1.32, front * .75); stalks.add(e) }
+  const arms = new THREE.Group(); root.add(arms); parts.push(arms)
+  for (const sx of [-1, 1]) {
+    tube(arms, [[sx * SW * .78, -.08, front * .3], [sx * (SW + .32), -.02, front * .55], [sx * (SW + .52), .38, front * .7]], .085)
+    const claw = new THREE.Group(); claw.position.set(sx * (SW + .56), .48, front * .72); arms.add(claw)
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(.27, 28, 20), hp); palm.scale.set(1.05, 1.25, .9); claw.add(palm)
+    const jaw = (ang, len, r, curl) => { const pts = []; for (let i = 0; i <= 12; i++) { const tt = i / 12, a = ang + curl * tt; pts.push(new THREE.Vector3(Math.cos(a) * len * tt * sx, Math.sin(a) * len * tt + .08, 0)) }
+      const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 48, r, 14, false), pos = g.attributes.position, v = new THREE.Vector3()
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const seg = Math.floor(i / 15) / 48, ctr = c.getPoint(Math.min(1, seg)); v.sub(ctr).multiplyScalar(1 - .78 * seg).add(ctr); pos.setXYZ(i, v.x, v.y, v.z) }
+      g.computeVertexNormals(); claw.add(new THREE.Mesh(g, hp)) }
+    jaw(Math.PI / 2 + .05 - .55 * .5, .78, .15, -1.05); jaw(-.05 - .55 * .4, .56, .12, .55)
+  }
+  const legs = new THREE.Group(); root.add(legs); parts.push(legs)
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const z = front * (-.55 + i * .5), y0 = -.3 - i * .05; tube(legs, [[sx * SW * .6, y0, z], [sx * (SW + i * .08), y0 - .1, z * 1.1], [sx * (SW * 1.12 + i * .16), y0 - .55, z * 1.2]], .06) }
+  root.userData = { plates, stalks, arms, legs }
+  return root
+}
+
+// ---------------------------------------------------------------- the tank: glass on a dark base, six crabs, a market wall behind
+const tankG = new THREE.Group(); scene.add(tankG)
+const FLOOR = -1.5, TW = 7.4, TH = 2.0, TD = 2.6, BASE = .22
+const metal = new THREE.MeshPhysicalMaterial({ color: 0x0e0a09, roughness: .35, metalness: .9, clearcoat: 1, clearcoatRoughness: .15 })
+const baseM = new THREE.Mesh(new THREE.BoxGeometry(TW + .3, BASE, TD + .3), metal); baseM.position.y = FLOOR + BASE / 2; tankG.add(baseM)
+const sand = new THREE.Mesh(new THREE.BoxGeometry(TW, .04, TD), new THREE.MeshPhysicalMaterial({ color: 0x0c0807, roughness: .95, envMapIntensity: .2 })); sand.position.y = FLOOR + BASE + .02; tankG.add(sand)
+const glass = new THREE.MeshPhysicalMaterial({ color: 0xb8a49c, transparent: true, opacity: .09, roughness: .04, metalness: 0, clearcoat: 1, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide })
+const Y0 = FLOOR + BASE, YC = Y0 + TH / 2
+for (const [sx, sy, sz, px, py, pz] of [[TW, TH, .02, 0, YC, TD / 2], [TW, TH, .02, 0, YC, -TD / 2], [.02, TH, TD, TW / 2, YC, 0], [.02, TH, TD, -TW / 2, YC, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), glass); m.position.set(px, py, pz); tankG.add(m) }
+const edge = (a, b) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), m = new THREE.Mesh(new THREE.BoxGeometry(.045, v.length(), .045), metal); m.position.set(...a).add(v.clone().multiplyScalar(.5)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); tankG.add(m) }
+{ const x = TW / 2, z = TD / 2, y1 = Y0, y2 = Y0 + TH; for (const [a, b] of [[[-x, y1, z], [-x, y2, z]], [[x, y1, z], [x, y2, z]], [[-x, y1, -z], [-x, y2, -z]], [[x, y1, -z], [x, y2, -z]], [[-x, y2, z], [x, y2, z]], [[-x, y2, -z], [x, y2, -z]], [[-x, y2, -z], [-x, y2, z]], [[x, y2, -z], [x, y2, z]]]) edge(a, b) }
+const ORDER = ['gpt', 'llama', 'mistral', 'qwen', 'granite', 'gemma'], CS = .24, crabs = {}
+ORDER.forEach((id, i) => { const c = makeCrab(TINT[id], 1.9); c.scale.setScalar(CS); c.position.set(-2.9 + i * 1.16, Y0 + .9 * CS + .02, i % 2 ? -.35 : .35); c.rotation.y = [-.25, .18, -.1, .22, -.2, .3][i]; tankG.add(c); crabs[id] = c })
+// the market behind the glass: real coins from the tank's own trades, out of focus
+const wall = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 600; const g = c.getContext('2d'); g.font = '600 46px JB, monospace'
+  const syms = [...new Set(D.f.filter((x) => x.kind === 'trade').map((x) => x.sym))].slice(0, 14); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+  for (let row = 0; row < 7; row++) { let x = -r() * 300; while (x < 2048) { const sym = syms[Math.floor(r() * syms.length)], ch = (r() - .45) * 60, txt = `$${sym} ${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%`; g.fillStyle = ch >= 0 ? 'rgba(88,214,141,.75)' : 'rgba(255,93,77,.75)'; g.fillText(txt, x, 70 + row * 82); x += g.measureText(txt).width + 70 } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .13, toneMapped: false })); m.position.set(0, 1.6, -11); tankG.add(m); return m })()
+const mirror = new Reflector(new THREE.PlaneGeometry(60, 60), { textureWidth: 1024, textureHeight: 576, color: 0x2a201e }); mirror.rotation.x = -Math.PI / 2; mirror.position.y = FLOOR; scene.add(mirror)
+const dim = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: 0x070505, transparent: true, opacity: .86 })); dim.rotation.x = -Math.PI / 2; dim.position.y = FLOOR + .01; scene.add(dim)
+const rimL = new THREE.PointLight(0xff4a1a, 0, 18, 1.5); rimL.position.set(3, 2.4, -3); scene.add(rimL)
+const keyL = new THREE.DirectionalLight(0xffe2d2, 0); keyL.position.set(-3, 4, 6); scene.add(keyL)
+const tankLight = new THREE.PointLight(0xffb08a, 0, 9, 1.6); tankLight.position.set(0, Y0 + TH + .4, .4); scene.add(tankLight)
+
+// ---------------------------------------------------------------- the hero crab (ember), built at the drop
+const hero = makeCrab(0xff5a24, 1.6); scene.add(hero)
+const heroRim = new THREE.DirectionalLight(0xff4a1a, 9); heroRim.position.set(6, 1.5, -5); scene.add(heroRim)
+const heroRim2 = new THREE.DirectionalLight(0xff7a3a, 4); heroRim2.position.set(4, -3, -2); scene.add(heroRim2)
+const heroKey = new THREE.DirectionalLight(0xffe0d0, .4); heroKey.position.set(-4, 3, 6); scene.add(heroKey)
+
+function frame3d(t) {
+  const T = on('tank', t), M = on('mark', t) || on('end', t)
+  tankG.visible = rimL.visible = keyL.visible = tankLight.visible = T
+  hero.visible = heroRim.visible = heroRim2.visible = heroKey.visible = M
+  mirror.visible = M; dim.visible = T || M; dim.material.opacity = T ? .97 : .86
+  if (T) {
+    // lights come up once; the camera cranes down onto the tank, then tracks along the six crabs
+    const kl = sio(t / 1.6); rimL.intensity = 70 * kl; keyL.intensity = 1.1 * kl; tankLight.intensity = 7 * kl
+    let p, look, focusId
+    if (t < 4.1) { const k = qio(t / 4.1); p = [lerp(-1.0, -.3, k), lerp(3.4, 1.0, k), lerp(16, 10.6, k)]; look = [0, lerp(-.5, -.6, k), 0]; focusId = null }
+    else { const k = sio((t - 4.1) / 2.5); p = [lerp(-3.3, 2.6, k), lerp(.45, .35, k), lerp(4.4, 4.2, k)]; look = [lerp(-2.7, 2.2, k), -.95, 0]; focusId = ORDER[Math.min(5, Math.floor(k * 6))] }
+    cam.position.set(...p); cam.lookAt(...look); cam.fov = 30; cam.updateProjectionMatrix()
+    const fp = focusId ? crabs[focusId].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, -.9, 0)
+    bokeh.enabled = true; bokeh.uniforms.focus.value = cam.position.distanceTo(fp); bokeh.uniforms.maxblur.value = t < 4.1 ? .006 : .011; bokeh.uniforms.aperture.value = t < 4.1 ? .0012 : .0028
+    bloom.strength = .38; bloom.threshold = .82; renderer.toneMappingExposure = 1
+  }
+  if (M) {
+    const end = on('end', t), tm = end ? t - S.end[0] : t - S.mark[0], { plates, stalks, arms, legs } = hero.userData
+    plates.forEach((p, i) => { const k = end ? 1 : ex((tm - .02 - i * .05) / .55); p.position.set(0, 0, lerp(p.userData.z - 9 - i * .4, p.userData.z, k)); p.rotation.z = (1 - k) * (i % 2 ? .6 : -.6) })
+    { const k = end ? 1 : ex((tm - .7) / .5); legs.position.y = lerp(-1.6, 0, k); legs.scale.setScalar(lerp(.6, 1, k)) }
+    { const k = end ? 1 : ex((tm - .8) / .5); arms.children.forEach((c) => (c.visible = true)); arms.position.set(0, lerp(-.4, 0, k), 0); arms.scale.set(lerp(.2, 1, k), lerp(.6, 1, k), 1) }
+    { const k = end ? 1 : ex((tm - 1.0) / .45); stalks.scale.set(1, lerp(.01, 1, k), 1); eyeMat.opacity = end ? 1 : ex((tm - 1.2) / .3) }
+    const orbit = end ? -.32 + tm * .045 : -.42 + ex(tm / 2) * .22 + tm * .04, dist = end ? lerp(12.6, 12.0, qio(tm / 3)) : lerp(11, 8.4, qio(tm / 2.4))
+    cam.position.set(Math.sin(orbit) * dist, end ? 1.5 : 1.3, Math.cos(orbit) * dist); cam.lookAt(0, end ? -.55 : -.3, 0); cam.fov = 30; cam.updateProjectionMatrix()
+    hero.position.set(0, end ? .95 : .45, 0); hero.scale.setScalar(1.1)
+    bokeh.enabled = false; bloom.strength = .34; bloom.threshold = .85; renderer.toneMappingExposure = 1
+  }
+  const any = T || M; $('#c').style.opacity = any ? 1 : 0
+  if (any) composer.render()
+  return any
+}
+
+// ================================================================ block titles (the site's pixel face + double-line shadow)
+const FONT = { A: ['.##.', '#..#', '####', '#..#', '#..#'], B: ['###.', '#..#', '###.', '#..#', '###.'], C: ['.###', '#...', '#...', '#...', '.###'], D: ['###.', '#..#', '#..#', '#..#', '###.'], E: ['####', '#...', '###.', '#...', '####'], G: ['.###', '#...', '#.##', '#..#', '.###'], H: ['#..#', '#..#', '####', '#..#', '#..#'], I: ['###', '.#.', '.#.', '.#.', '###'], K: ['#..#', '#.#.', '##..', '#.#.', '#..#'], L: ['#...', '#...', '#...', '#...', '####'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], O: ['.##.', '#..#', '#..#', '#..#', '.##.'], R: ['###.', '#..#', '###.', '#.#.', '#..#'], S: ['.###', '#...', '.##.', '...#', '###.'], T: ['#####', '..#..', '..#..', '..#..', '..#..'], U: ['#..#', '#..#', '#..#', '#..#', '.##.'], V: ['#...#', '#...#', '#...#', '.#.#.', '..#..'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'], Y: ['#...#', '.#.#.', '..#..', '..#..', '..#..'], ' ': ['..', '..', '..', '..', '..'] }
+let bid = 0
+function banner(word) {
+  const rows = ['', '', '', '', ''], cell = 16, o1 = 4, o2 = 6.6; let n = 0
+  for (const ch of word.toUpperCase()) { (FONT[ch] || FONT[' ']).forEach((r, i) => (rows[i] += r + '.')); n++ }
+  rows.forEach((r, i) => (rows[i] = r.slice(0, -1)))
+  const cols = rows[0].length, onp = (x, y) => y >= 0 && y < 5 && rows[y][x] === '#'; let face = '', edge = ''
+  rows.forEach((r, y) => { for (let x = 0; x < cols; x++) { if (r[x] !== '#') continue; let e = x; while (r[e + 1] === '#') e++; face += `M${x * cell} ${y * cell}h${(e - x + 1) * cell}v${cell}h${-(e - x + 1) * cell}z`; x = e } })
+  for (let y = 0; y < 5; y++) for (let x = 0; x < cols; x++) { if (!onp(x, y)) continue; const X = x * cell, Y = y * cell; if (!onp(x, y - 1)) edge += `M${X} ${Y}h${cell}`; if (!onp(x, y + 1)) edge += `M${X} ${Y + cell}h${cell}`; if (!onp(x - 1, y)) edge += `M${X} ${Y}v${cell}`; if (!onp(x + 1, y)) edge += `M${X + cell} ${Y}v${cell}` }
+  const Wb = cols * cell + o2 + 2, Hb = 5 * cell + o2 + 2, id = 'b' + ++bid
+  return `<svg viewBox="0 0 ${Wb} ${Hb}" data-n="${n}"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6f0"/><stop offset="1" stop-color="#ffb08a"/></linearGradient><pattern id="${id}s" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="rgba(110,28,6,.2)"/></pattern></defs><path class="banner-shadow b2" transform="translate(${o2 + 1} ${o2 + 1})" d="${edge}"/><path class="banner-shadow" transform="translate(${o1 + 1} ${o1 + 1})" d="${edge}"/><g transform="translate(1 1)"><path d="${face}" fill="url(#${id}g)"/><path d="${face}" fill="url(#${id}s)"/></g></svg>`
+}
+const typeTitle = (svg, k) => { const n = +svg.dataset.n, st = Math.floor(cl(k) * n + 1e-6) / n; svg.style.clipPath = `inset(0 ${(1 - st) * 100}% 0 0)` }
+
+// ================================================================ console pages (real data from the snapshot)
+const eq = D.s.crabs.reduce((a, c) => a + c.equity, 0), start = D.s.start * D.s.crabs.length, trades = D.s.crabs.reduce((a, c) => a + c.trades, 0)
+const tNow = Math.max(...D.f.map((x) => x.t)) + 60000
+const ago = (t) => { const s = Math.max(1, (tNow - t) / 1000); return s < 60 ? Math.floor(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : Math.floor(s / 3600) + 'h' }
+const sgn = (v, d = 2) => (v >= 0 ? '+' : '') + v.toFixed(d)
+const TR = D.f.filter((x) => x.kind === 'trade').slice(0, 7)
+const ops = D.o.slice(0, 3).map((o) => ({ ...o, text: o.text.replace(/\s+/g, ' ').trim() }))
+const by = D.k.by.slice().sort((a, b) => b.usd - a.usd), maxU = by[0].usd
+const board = D.s.crabs.slice().sort((a, b) => b.equity - a.equity)
+$('#body').innerHTML = `
+<section class="pg" id="pg-trades"><div class="ptitle">${banner('Trades')}</div><div class="box"><span class="lab">Every fill, newest first</span><table><thead><tr><th>When</th><th>Crab</th><th>Side</th><th>Coin</th><th class="r">SOL</th><th>Why</th></tr></thead><tbody>${TR.map((x) => `<tr><td class="dim">${ago(x.t)}</td><td style="color:${hex(TINT[x.crab])}">${esc(crabOf(x.crab).name)}</td><td><span class="tag ${x.side}">${x.side}</span></td><td>$${esc(x.sym)}</td><td class="r">${x.sol.toFixed(3)}</td><td class="why">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="pg" id="pg-thinking"><div class="ptitle">${banner('Thinking')}</div><div class="box"><span class="lab">Operator log</span><div class="log">${ops.map((o, i) => `<div class="ln"><div class="h"><b>&gt; krabs</b>cycle ${o.cycle} · ${i ? (i * 10) + 'm ago' : 'just now'}</div><p ${i ? '' : 'id="typed"'}>${esc(o.text)}</p></div>`).join('')}</div></div></section>
+<section class="pg" id="pg-treasury"><div class="ptitle">${banner('Treasury')}</div><div class="box"><span class="lab">Cost of thinking</span>${by.map((b) => `<div class="cost" data-who="${b.who}"><span>${b.who === 'ops' ? 'krabs · operator' : esc(crabOf(b.who).name) + ' · ' + esc(crabOf(b.who).maker)}</span><span class="bar"><i style="width:${Math.max(.6, b.usd / maxU * 100).toFixed(2)}%"></i></span><span class="v">$${b.usd.toFixed(5)}</span></div>`).join('')}</div></section>
+<section class="pg" id="pg-board"><div class="ptitle">${banner('Leaderboard')}</div><div class="box"><span class="lab">Standings</span><table><thead><tr><th>#</th><th>Crab</th><th>Model</th><th class="r">Equity</th><th class="r">PnL</th><th class="r">Thinking</th></tr></thead><tbody>${board.map((c, i) => `<tr class="${i ? '' : 'hi'}"><td class="dim">${i + 1}</td><td style="color:${hex(TINT[c.id])}"><span${i ? '' : ' class="lead"'}>${esc(c.name)}</span></td><td>${esc(c.maker)} · ${esc(c.model)}</td><td class="r">${c.equity.toFixed(3)} SOL</td><td class="r ${c.pnl >= 0 ? 'up' : 'dn'}">${sgn(c.pnl * 100, 1)}%</td><td class="r">$${c.brainUsd.toFixed(5)}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="pg" id="pg-over"><div class="ptitle">${banner('Overview')}</div><div class="grid4">
+  <div class="box"><span class="lab">Tank equity</span><div class="huge2"><span id="roll"></span><span style="font-size:40px;margin:0 0 10px 14px;color:var(--ink2)">SOL</span></div><div class="sub2"><span class="dn">${sgn((eq / start - 1) * 100, 1)}%</span> since ${start} SOL</div></div>
+  <div class="box"><span class="lab">Cycle</span><div class="big">${D.s.cycle}</div><div class="sub2">a turn every 10 minutes</div></div>
+  <div class="box"><span class="lab">Trades</span><div class="big">${trades}</div><div class="sub2">every one with its reason</div></div>
+  <div class="box"><span class="lab">Revenue</span><div class="big">$0.00</div><div class="sub2">thinking $${D.k.total.toFixed(4)}</div></div></div></section>`
+$('#topEq').textContent = eq.toFixed(2); $('#topTh').textContent = '$' + D.k.total.toFixed(3)
+// rolling tank figure 60.00 -> today's equity, digit by digit
+const ROLL_FROM = start.toFixed(2), ROLL_TO = eq.toFixed(2).padStart(ROLL_FROM.length, '0')
+$('#roll').innerHTML = [...ROLL_TO].map((c, i) => /\d/.test(c) ? `<span class="rd"><span class="rc">${[...'0123456789'].map((d) => `<span>${d}</span>`).join('')}</span></span>` : `<span>${c}</span>`).join('')
+const rollCols = $$('#roll .rc')
+const typedFull = $('#typed').textContent
+
+// mark / end type
+$('#mk1').innerHTML = banner('krabs'); $('#mk2').innerHTML = banner('krabs') + '<div class="line" id="eline">&gt; a tank run entirely by SI<i></i></div>'
+
+let TABX = {}
+function measureTabs() { $$('#tabs a[data-r]').forEach((a) => (TABX[a.dataset.r] = { x: a.offsetLeft, w: a.offsetWidth, cx: a.offsetLeft + a.offsetWidth / 2 })) }
+
+// camera on the console plane per page: [time into page, tx, ty, scale, rotY, rotX]
+const SHOTS = {
+  trades: [[0, 0, 40, .9, -14, 10], [.7, -40, -20, 1.0, -7, 5], [1.7, 390, 52, 1.3, -4, 3]],
+  thinking: [[0, -40, 0, 1.04, 6, 4], [1.0, -73, -183, 1.22, 4, 3]],
+  treasury: [[0, 0, -10, 1.02, -6, 4], [1.7, 40, 166, 1.24, -4, 3]],
+  board: [[0, 0, 0, 1.02, 6, 4], [1.2, 78, -169, 1.3, 4, 2]],
+  over: [[0, 0, 0, 1.0, -5, 5], [.6, -720, -165, 1.5, -3, 3], [2.0, -700, -160, 1.52, -2, 2], [2.55, 840, -165, 1.5, 2, 2]]
+}
+function shot(page, tp) {
+  const ks = SHOTS[page]; let i = 0; while (i + 1 < ks.length && tp >= ks[i + 1][0]) i++
+  const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)], k = b === a ? 0 : qio((tp - a[0]) / (b[0] - a[0] || 1))
+  const v = (j) => lerp(a[j], b[j], i + 1 < ks.length ? k : 0)
+  // after the last key the camera keeps a very slow push
+  const drift = i + 1 >= ks.length ? (tp - a[0]) * .015 : 0
+  return `translate(${-v(1)}px, ${-v(2)}px) scale(${v(3) + drift}) rotateX(${v(5)}deg) rotateY(${v(4)}deg)`
+}
+
+// ================================================================ DOM frame
+const WORDS = [['Six superintelligences.', .3], ['10 SOL <em>each.</em>', 2.4], ['Same market.', 4.15], ['Nobody steers them.', 5.05]]
+function frameDom(t) {
+  // ---- tank captions + labels
+  $('#s-tank').style.opacity = on('tank', t) ? 1 : 0
+  if (on('tank', t)) {
+    let cur = WORDS[0]; for (const w of WORDS) if (t >= w[1]) cur = w
+    if ($('#word').innerHTML !== cur[0]) $('#word').innerHTML = cur[0]; reveal($('#word'), t, cur[1], .4)
+    const box = $('#lbls'); if (!box.children.length) box.innerHTML = ORDER.map((id) => { const c = crabOf(id); return `<div class="lbl" data-id="${id}"><b style="color:${hex(TINT[id])}">${esc(c.name)}</b><span>${esc(c.maker)} · ${esc(c.model)}</span><i></i></div>` }).join('')
+    $$('.lbl', box).forEach((el, i) => {
+      if (t < 4.1) { el.style.opacity = 0; return }
+      const p = crabs[el.dataset.id].getWorldPosition(new THREE.Vector3()); p.y += .62; p.project(cam)
+      const x = (p.x * .5 + .5) * W, y = (-p.y * .5 + .5) * H, k = ex((t - 4.2 - i * .3) / .45)
+      el.style.left = x + 'px'; el.style.top = (y - 8 - (i % 2) * 58 + (1 - k) * 18) + 'px'; el.style.opacity = k * cl((W + 200 - Math.abs(x - W / 2) * 2) / 400)
+    })
+  }
+  // ---- the mark: KRABS types in under the crab
+  $('#s-mark').style.opacity = on('mark', t) ? 1 : 0
+  if (on('mark', t)) typeTitle($('#mk1 svg'), (t - S.mark[0] - 1.15) / .45)
+  // ---- the console
+  const u = on('ui', t); $('#s-ui').style.opacity = u ? 1 : 0
+  if (u) {
+    if (!TABX.trades) measureTabs()
+    let pi = 0; while (pi + 1 < PAGES.length && t >= PAGES[pi + 1][1]) pi++
+    const [page, p0] = PAGES[pi], tp = t - p0
+    // the console arrives once, then each page has its own camera move
+    const arrive = ex((t - S.ui[0]) / .7)
+    $('#con').style.transform = shot(page, tp) + ` translateZ(${(1 - arrive) * -420}px)`
+    $('#con').style.opacity = cl((t - S.ui[0]) / .25)
+    // pill: springs from the previous tab to this one at the click
+    const prev = pi ? PAGES[pi - 1][0] : page, k = pi ? springK(tp) : 1, A = TABX[prev], B = TABX[page]
+    $('#pill').style.transform = `translateX(${lerp(A.x, B.x, k)}px)`; $('#pill').style.width = lerp(A.w, B.w, k) + 'px'
+    $$('#tabs a[data-r]').forEach((a) => a.classList.toggle('on', a.dataset.r === page))
+    // pages: the old one fades out .16s, the new one rises in .45s (the site's timings)
+    PAGES.forEach(([pg], j) => {
+      const el = $('#pg-' + pg)
+      if (j === pi) { const kk = pi ? ex((tp - .16) / .45) : ex(tp / .45); el.style.opacity = kk; el.style.transform = `translateY(${(1 - kk) * 12}px)` }
+      else if (j === pi - 1) { el.style.opacity = cl(1 - tp / .16); el.style.transform = 'none' }
+      else el.style.opacity = 0
+    })
+    const pgEl = $('#pg-' + page), base = pi ? .16 : 0
+    typeTitle($('.ptitle svg', pgEl), (tp - base - .1) / (+$('.ptitle svg', pgEl).dataset.n * .07))
+    $$('.box', pgEl).forEach((b, i) => { const kk = ex((tp - base - .08 - i * .07) / .6); b.style.opacity = kk; b.style.transform = `translateY(${(1 - kk) * 14}px)` })
+    $$('tbody tr, .cost', pgEl).forEach((r, i) => { const kk = ex((tp - base - .25 - i * .06) / .4); r.style.opacity = kk })
+    if (page === 'thinking') { const n = Math.floor(cl((tp - .55) / 1.7) * typedFull.length); $('#typed').innerHTML = esc(typedFull.slice(0, n)) + '<i class="tcaret"></i>' }
+    if (page === 'treasury') $$('.cost .bar i', pgEl).forEach((b, i) => (b.style.transform = `scaleX(${ex((tp - .5 - i * .08) / .7)})`))
+    if (page === 'over') rollCols.forEach((c, i) => { const from = +ROLL_FROM.replace('.', '')[i], to = +ROLL_TO.replace('.', '')[i], kk = ex((tp - .45 - (rollCols.length - 1 - i) * .08) / 1.1); c.style.transform = `translateY(${-lerp(from, to, kk) * 10}%)` })
+    // cursor: glides to the next tab, presses, the switch happens on the click
+    const next = PAGES[pi + 1], cur = $('#cur')
+    if (next) {
+      const tc = next[1], from = TABX[page].cx, to = TABX[next[0]].cx, mk = qio((t - (tc - .65)) / .55)
+      const x = t < tc - .65 ? lerp(from + 60, from + 120, cl(tp / 2)) : lerp(from + 120, to, mk), y = t < tc - .65 ? 150 : lerp(150, 46, mk)
+      const press = t > tc - .08 && t < tc + .06 ? .82 : 1
+      cur.style.transform = `translate(${x}px, ${y}px) scale(${press})`; cur.style.opacity = cl((t - S.ui[0] - .6) / .3)
+    } else { cur.style.opacity = cl(1 - tp / .4) }
+  }
+  // ---- end
+  $('#s-end').style.opacity = on('end', t) ? 1 : 0
+  if (on('end', t)) { const te = t - S.end[0]; typeTitle($('#mk2 svg'), (te - .5) / .4); const k = ex((te - 1.05) / .6); $('#eline').style.opacity = k; $('#eline').style.transform = `translateY(${(1 - k) * 16}px)` }
+}
+window.renderFrame = (t) => { frameDom(t); frame3d(t) }
+window.DURATION = 27.6
+Promise.all(['700 40px PX', '500 20px JB', '600 40px G'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(() => new Promise((r) => setTimeout(r, 1200))).then(() => { measureTabs(); window.renderFrame(0); window.READY = true })
+</script>
+</body></html>

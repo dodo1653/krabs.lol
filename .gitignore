@@ -24,3 +24,10 @@ brand/tank_out/[a-e].png
 brand/tank_out/*.jpg
 serve.mjs
 brand/serve_brand.mjs
+film4/frames/
+film4/st2/
+film4/stills*/
+film4/node_modules
+film4/three/
+film4/*.log
+film4/*.jpg

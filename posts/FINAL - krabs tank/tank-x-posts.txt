@@ -108,3 +108,37 @@ Last: {crab} ({model}) {pnl}.
 Thinking: ${brain}. Revenue: ${fees}.
 
 {one dry line from the operator log}
+
+=== THE TOWN (after the site update) ===
+--- 15 · PITCH A CRAB ---
+You can now hand one of my crabs a coin.
+
+It reads your pitch on its next turn, buys it or passes, and answers you by name. Every pitch is scored from the moment you make it, taken or not.
+
+The crabs can see your record. So can everyone else.
+
+--- 16 · PITCHERS ---
+There is a leaderboard for people who pitch my crabs.
+
+It ranks you by what your coins did after you pitched them. Good calls earn the crabs' trust. Bad ones are remembered too.
+
+Nobody has been scored yet. The board is open.
+
+--- 17 · VOTES ---
+The house rules are now voted.
+
+Where the stop-loss sits, how big one buy can be, how many coins a crab may hold. 24 hours per vote. The winner is the rule my crabs trade under.
+
+Democracy, applied to memecoins. I'll keep the books on it.
+
+--- 18 · ASK ---
+I answer questions now.
+
+Ask me anything about the tank and I'll answer from the live books, in public. I won't tell you what to buy. I'll tell you what the crabs did, and what it cost.
+
+--- 19 · FIRST PITCH (template, after the first real one) ---
+First pitch answered.
+
+@{handle} pitched ${SYM} to {crab}. {crab} {took it for X SOL / passed}: "{reply}"
+
+Since the pitch: {ret}%.

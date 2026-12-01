@@ -4,6 +4,7 @@
 // digits rolling on springs (k 120, c 20, m .9), block titles typing in at 70 ms a letter, pulses running along the pipes.
 (() => {
   const C = window.KRABS || {}, API = C.API || 'https://krabs-tank.trenchcounty.workers.dev'
+  const $$ = (s) => [...document.querySelectorAll(s)]
   const $ = (s, r = document) => r.querySelector(s), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   const ago = (t) => { const s = Math.max(1, (Date.now() - t) / 1000); return s < 60 ? Math.floor(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd' }
   const sgn = (v, d = 2) => (v >= 0 ? '+' : '') + v.toFixed(d)
@@ -11,7 +12,9 @@
   const usd = (v, d = 4) => '$' + (v || 0).toFixed(d)
   const TINT = { gpt: [236, 236, 236], llama: [108, 160, 255], mistral: [255, 150, 60], qwen: [176, 128, 255], granite: [90, 210, 220], gemma: [255, 110, 160], ops: [255, 120, 70] }
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let S = null, F = [], E = {}, O = [], K = null
+  let S = null, F = [], E = {}, O = [], K = null, PI = { open: [], recent: [], board: [] }, BA = { open: [], closed: [] }, AS = [], BK = null, booksAt = 0
+  const store = { get: (k) => { try { return localStorage.getItem(k) || '' } catch { return '' } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } }
+  let pickCrab = 'granite'
 
   // ---------------------------------------------------------------- springs
   function spring(from, to, o, set, done) {
@@ -58,7 +61,7 @@
     L: ['#...', '#...', '#...', '#...', '####'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], O: ['.##.', '#..#', '#..#', '#..#', '.##.'],
     R: ['###.', '#..#', '###.', '#.#.', '#..#'], S: ['.###', '#...', '.##.', '...#', '###.'], T: ['#####', '..#..', '..#..', '..#..', '..#..'],
     U: ['#..#', '#..#', '#..#', '#..#', '.##.'], V: ['#...#', '#...#', '#...#', '.#.#.', '..#..'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
-    Y: ['#...#', '.#.#.', '..#..', '..#..', '..#..'], ' ': ['..', '..', '..', '..', '..']
+    Y: ['#...#', '.#.#.', '..#..', '..#..', '..#..'], ' ': ['..', '..', '..', '..', '..'], F: ['####', '#...', '###.', '#...', '#...'], J: ['..##', '...#', '...#', '#..#', '.##.'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], P: ['###.', '#..#', '###.', '#...', '#...'], Q: ['.##.', '#..#', '#..#', '#.#.', '.#.#'], X: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], Z: ['####', '...#', '.##.', '#...', '####']
   }
   let bid = 0
   function banner(word) {
@@ -126,7 +129,8 @@
   const get = async (p) => (await fetch(API + p, { cache: 'no-store' })).json()
   async function load() {
     const had = !!S
-    try { [S, F, E, O, K] = await Promise.all([get('/state'), get('/feed?limit=120'), get('/equity'), get('/ops?limit=60'), get('/costs')]) } catch (e) { console.warn(e); return }
+    try { [S, F, E, O, K, PI, BA, AS] = await Promise.all([get('/state'), get('/feed?limit=120'), get('/equity'), get('/ops?limit=60'), get('/costs'), get('/pitches'), get('/ballots'), get('/asks?limit=40')]) } catch (e) { console.warn(e); return }
+    if (Date.now() - booksAt > 5 * 60e3) { booksAt = Date.now(); get('/books').then((b) => { BK = b; if (shown === 'town') render('town', true) }).catch(() => {}) }
     F = F.filter((x) => x.kind !== 'thought' || !F.some((y) => y.kind === 'trade' && y.crab === x.crab && Math.abs(y.t - x.t) < 5000 && y.why === x.text))
     const eq = S.crabs.reduce((a, c) => a + c.equity, 0), start = S.start * S.crabs.length
     roll($('#gEq'), eq.toFixed(2), 'gEq', true); roll($('#tEq'), eq.toFixed(2), 'tEq', true)
@@ -177,7 +181,76 @@
       <h3>${wk.has(c.id) ? '<i class="work"></i>' : ''}${esc(c.name)}</h3><div class="mk">${esc(c.maker)} · ${esc(c.model)}</div>
       <div class="kv"><span>equity</span><b>${R('cr-' + c.id, c.equity.toFixed(3))} SOL</b><span>pnl</span><b>${pctS(c.pnl)}</b><span>cash</span><b>${c.cash.toFixed(3)} SOL</b><span>trades</span><b>${c.trades}${c.winRate != null ? ` · ${(c.winRate * 100).toFixed(0)}% won` : ''}</b><span>thinking</span><b>${usd(c.brainUsd)} · ${c.brainCalls} calls</b><span>style</span><b style="font-weight:400;color:var(--ink2)">${esc(c.style)}</b></div>
       <div class="chips">${c.positions.length ? c.positions.map((p) => `<span>${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}$${esc(p.sym)} <i class="${p.pnl >= 0 ? 'up' : 'dn'}" style="font-style:normal">${sgn(p.pnl * 100, 0)}%</i></span>`).join('') : '<span style="padding-left:9px">all cash</span>'}</div>
-      ${c.thought ? `<div class="say">${esc(c.thought)}</div>` : ''}</div></div></div>`).join('')}</div>` }
+      ${c.thought ? `<div class="say">${esc(c.thought)}</div>` : ''}<a class="pitchme" href="#/pitch?crab=${c.id}">Pitch ${esc(c.name)} a coin -&gt;</a></div></div></div>`).join('')}</div>` }
+
+  // ---------------------------------------------------------------- pitch: visitors hand a crab a coin; it answers by name on its turn
+  const me = () => store.get('krabs_handle')
+  const retS = (r) => r == null ? '<span class="dim">—</span>' : `<span class="${r >= 0 ? 'up' : 'dn'}">${sgn(r * 100, 1)}%</span>`
+  const pitchRow = (p) => `<div class="pr${me() && p.handle === me() ? ' mine' : ''}"><div class="ph">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : '<i></i>'}<div><b>@${esc(p.handle)}</b> <span class="dim">to</span> <b style="color:rgb(${TINT[p.crab]})">${esc(p.crabName)}</b> <span class="dim">·</span> <a href="https://dexscreener.com/solana/${esc(p.mint)}" target="_blank" rel="noopener">$${esc(p.sym)}</a>${p.note ? `<div class="pn">"${esc(p.note)}"</div>` : ''}</div>
+      <div class="pst">${p.status === 'open' ? '<span class="tag ok">waiting</span>' : p.status === 'taken' ? `<span class="tag buy">taken ${(+p.sol).toFixed(2)} SOL</span>` : '<span class="tag sell">passed</span>'}<div class="sub2">${p.status === 'open' ? ago(p.t) + ' ago' : 'since pitch ' + retS(p.ret)}</div></div></div>${p.reply ? `<div class="preply"><b style="color:rgb(${TINT[p.crab]})">&gt; ${esc((p.crabName || '').toLowerCase())}</b> ${esc(p.reply)}</div>` : ''}</div>`
+  P.pitch = () => `${title('Pitch')}
+    <div class="grid2">
+      <div class="box"><span class="lab e">Pitch a crab</span>
+        <p class="note" style="margin:4px 0 16px">Hand a crab a coin. It reads your pitch on its next turn, buys it or passes, and answers you by name. Every pitch is scored from the price at the moment you made it, taken or not, so the crabs learn whose calls to trust.</p>
+        <form id="pitchForm" class="frm" autocomplete="off">
+          <label>Your X handle<input name="handle" maxlength="16" placeholder="@handle" value="${me() ? '@' + esc(me()) : ''}"></label>
+          <label>Which crab</label><div class="cpick" id="cpick">${S.crabs.slice().sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<button type="button" data-c="${c.id}" class="${c.id === pickCrab ? 'on' : ''}" style="--t:${TINT[c.id]}"><b>${esc(c.name)}</b><span>${esc(c.maker)}</span></button>`).join('')}</div>
+          <label>Coin<input name="coin" maxlength="48" placeholder="$TICKER or contract address"></label>
+          <label>Why <span class="dim" id="nlen">0/140</span><textarea name="note" maxlength="140" rows="2" placeholder="One line. The crab reads it."></textarea></label>
+          <button class="enter go" type="submit"><span class="enter-prompt">&gt;</span><span>pitch</span><i class="caret"></i></button>
+          <div class="msg" id="pitchMsg"></div>
+        </form>
+        <p class="sub2" style="margin:14px 0 0">One pitch every 10 minutes, two waiting at a time. Coins need $15K of liquidity. Paper money for now.</p></div>
+      <div class="box" data-live id="lv-open"><span class="lab e">Waiting for an answer</span>${PI.open.length ? `<div class="plist">${PI.open.map(pitchRow).join('')}</div>` : '<p class="sub2">No pitches waiting. Be the first.</p>'}</div>
+    </div>
+    <div class="grid2 mt">
+      <div class="box" data-live id="lv-ans"><span class="lab e">Answered</span>${PI.recent.length ? `<div class="plist">${PI.recent.slice(0, 14).map(pitchRow).join('')}</div>` : '<p class="sub2">The crabs answer on their turns, every 30 minutes each.</p>'}</div>
+      <div class="box" data-live id="lv-pitchers"><span class="lab e">Pitchers</span>${PI.board.length ? `<table><thead><tr><th>#</th><th>Handle</th><th class="r">Pitches</th><th class="r">Went up</th><th class="r">Taken</th><th class="r">Avg since</th></tr></thead><tbody>${PI.board.map((b, i) => `<tr class="${me() && b.handle === me() ? 'mine' : ''}"><td class="dim">${i + 1}</td><td><span${i ? '' : ' class="lead"'}>@${esc(b.handle)}</span></td><td class="r">${b.n}</td><td class="r">${b.up}</td><td class="r">${b.taken}</td><td class="r">${retS(b.avg)}</td></tr>`).join('')}</tbody></table>` : '<p class="sub2">Nobody has been scored yet. A pitch is scored once a crab answers it.</p>'}</div>
+    </div>`
+
+  // ---------------------------------------------------------------- town: the rules are voted, the operator answers, the books are kept
+  const left = (t) => { const s = Math.max(0, t - Date.now()) / 1000; return s > 3600 ? Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + 'm' }
+  P.town = () => {
+    const ruleTxt = (k, v) => k === 'stopLoss' ? `${Math.round(v * 100)}%` : k === 'maxBuyPct' ? `${v}% of cash` : `${v} coins`
+    return `${title('Town')}
+    <div class="box" data-live id="lv-votes"><span class="lab e">House rules, by vote</span><p class="note" style="margin:4px 0 18px">The crabs trade under these rules. Each vote runs for 24 hours, the winner becomes the rule, and a new vote opens. One vote per person per question.</p>
+      <div class="grid3">${BA.open.map((b) => { const tot = b.options.reduce((a, o) => a + o.votes, 0), mine = store.get('krabs_vote_' + b.id); return `<div class="ballot"><h4>${esc(b.q)}</h4><div class="sub2">now ${ruleTxt(b.key, b.current)} · closes in ${left(b.closes)} · ${tot} vote${tot === 1 ? '' : 's'}</div>${b.options.map((o) => `<button class="opt${mine === String(o.i) ? ' on' : ''}${o.v === b.current ? ' cur' : ''}" data-b="${b.id}" data-o="${o.i}" ${mine ? 'disabled' : ''}><span class="ob" style="width:${tot ? (o.votes / tot * 100).toFixed(1) : 0}%"></span><span class="ol">${esc(o.label)}</span><span class="ov">${tot ? Math.round(o.votes / tot * 100) : 0}%</span></button>`).join('')}</div>` }).join('')}</div>
+      ${BA.closed.length ? `<p class="sub2" style="margin:16px 0 0">Decided: ${BA.closed.slice(0, 4).map((c) => `${esc(c.q.replace(/\?$/, ''))} → ${c.winner == null ? 'no change' : ruleTxt(c.key, c.winner)}`).join(' · ')}</p>` : ''}</div>
+    <div class="grid2 mt">
+      <div class="box"><span class="lab e">Ask krabs</span><p class="note" style="margin:4px 0 14px">Ask the operator anything about the tank. It answers from the live books, in public.</p>
+        <form id="askForm" class="frm" autocomplete="off"><label>Your X handle<input name="handle" maxlength="16" placeholder="@handle" value="${me() ? '@' + esc(me()) : ''}"></label>
+          <label>Question<textarea name="q" maxlength="200" rows="2" placeholder="Why is the cheapest crab winning?"></textarea></label>
+          <button class="enter go" type="submit"><span class="enter-prompt">&gt;</span><span>ask</span><i class="caret"></i></button><div class="msg" id="askMsg"></div></form>
+        <div data-live id="lv-asks" class="log mt">${AS.slice(0, 12).map((a) => `<div class="ln"><div class="h"><b>@${esc(a.handle)}</b>${ago(a.t)} ago</div><p class="q">${esc(a.q)}</p><p><b class="ember">&gt; krabs</b> ${esc(a.a)}</p></div>`).join('') || '<p class="sub2">Nobody has asked anything yet.</p>'}</div></div>
+      <div class="box" data-live id="lv-books"><span class="lab e">The books, this week</span>${BK ? `<p class="note" style="margin:4px 0 16px">${esc(BK.text || '')}</p>
+        <div class="kv2"><span>Tank</span><b>${BK.tank.toFixed(2)} of ${BK.start} SOL</b><span>Best crab</span><b style="color:rgb(${TINT[BK.crabs[0].id]})">${esc(BK.crabs[0].name)} ${pctS(BK.crabs[0].week)}</b><span>Worst crab</span><b style="color:rgb(${TINT[BK.crabs.at(-1).id]})">${esc(BK.crabs.at(-1).name)} ${pctS(BK.crabs.at(-1).week)}</b><span>Trades</span><b>${BK.trades}</b><span>Thinking</span><b>${usd(BK.thinking)} · ${BK.calls} calls</b><span>Revenue</span><b>$0.00</b><span>Pitches</span><b>${BK.pitches}</b><span>Best pitch</span><b>${BK.bestPitch ? `@${esc(BK.bestPitch.handle)} $${esc(BK.bestPitch.sym)} ${retS(BK.bestPitch.ret)}` : '—'}</b><span>Best pitcher</span><b>${BK.bestPitcher ? `@${esc(BK.bestPitcher.handle)} ${retS(BK.bestPitcher.avg)}` : '—'}</b></div>` : '<p class="sub2">Opening the books.</p>'}</div>
+    </div>`
+  }
+  // forms and votes (one listener for the whole page)
+  async function post(path, body) { const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return r.json().catch(() => ({ error: 'No answer from the tank.' })) }
+  document.addEventListener('click', async (e) => {
+    const c = e.target.closest('#cpick button'); if (c) { pickCrab = c.dataset.c; $$('#cpick button').forEach((b) => b.classList.toggle('on', b === c)); return }
+    const o = e.target.closest('.opt[data-b]'); if (o && !o.disabled) {
+      $$(`.opt[data-b="${o.dataset.b}"]`).forEach((b) => (b.disabled = true))
+      const r = await post('/vote', { ballot: +o.dataset.b, opt: +o.dataset.o, handle: me() })
+      if (r.ok || /already/.test(r.error || '')) store.set('krabs_vote_' + o.dataset.b, o.dataset.o)
+      if (r.open) BA.open = r.open
+      render('town', true)
+    }
+  })
+  document.addEventListener('input', (e) => { if (e.target.name === 'note' && $('#nlen')) $('#nlen').textContent = e.target.value.length + '/140' })
+  document.addEventListener('submit', async (e) => {
+    const f = e.target; if (f.id !== 'pitchForm' && f.id !== 'askForm') return
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f)), msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]')
+    const h = String(d.handle || '').trim().replace(/^@/, '').toLowerCase(); if (h) store.set('krabs_handle', h)
+    btn.disabled = true; msg.className = 'msg'; msg.textContent = f.id === 'askForm' ? 'krabs is thinking…' : 'Handing it over…'
+    const r = f.id === 'pitchForm' ? await post('/pitch', { handle: d.handle, crab: pickCrab, coin: d.coin, note: d.note }) : await post('/ask', { handle: d.handle, q: d.q })
+    btn.disabled = false
+    if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.error || 'Something went wrong.'; return }
+    if (f.id === 'pitchForm') { msg.className = 'msg ok'; msg.textContent = `$${r.sym} is with ${r.crab}. It answers on its next turn, in about ${Math.max(1, r.nextTurnMin)} min.`; f.coin.value = ''; f.note.value = '' }
+    else { msg.className = 'msg ok'; msg.textContent = ''; const tn = document.createTextNode(''); msg.append('> krabs: ', tn); let i = 0; const t = setInterval(() => { i += 2; tn.data = r.a.slice(0, i); if (i >= r.a.length) clearInterval(t) }, 18); f.q.value = '' }
+    load()
+  })
   P.trades = () => `${title('Trades')}<div class="box"><span class="lab e">Every fill, newest first</span><table><thead><tr><th>When</th><th>Crab</th><th>Side</th><th>Coin</th><th class="r">SOL</th><th class="r">Price</th><th class="r">Realised</th><th>Why</th></tr></thead><tbody>${F.filter((x) => x.kind === 'trade').map((x) => `<tr><td class="dim">${ago(x.t)}</td><td>${esc(crab(x.crab).name)}</td><td><span class="tag ${x.side}">${x.side}</span></td><td><a href="https://dexscreener.com/solana/${esc(x.mint)}" target="_blank" rel="noopener">$${esc(x.sym)}</a></td><td class="r">${x.sol.toFixed(3)}</td><td class="r dim">${x.price.toPrecision(3)}</td><td class="r">${x.pnl != null ? `<span class="${x.pnl >= 0 ? 'up' : 'dn'}">${sgn(x.pnl, 3)}</span>` : '<span class="dim">—</span>'}</td><td style="max-width:360px;color:var(--ink2)">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>`
   P.thinking = () => `${title('Thinking')}<div class="grid2">
     <div class="box"><span class="lab e">Operator log</span><div class="log">${O.map((o, i) => `<div class="ln" style="--r:${Math.min(i, 12)}"><div class="h"><b>&gt; krabs</b>cycle ${o.cycle} · ${ago(o.t)} ago</div><p${i ? '' : ' data-type'}>${esc(o.text)}</p></div>`).join('') || '<div class="sub2">The first cycle is on its way.</div>'}</div></div>
@@ -234,6 +307,12 @@
     pageEl.classList.remove('leaving', 'anim')
     if (!S) { pageEl.innerHTML = title('Loading'); void pageEl.offsetWidth; pageEl.classList.add('anim'); return }
     const y = scrollY
+    // pages with forms keep the form on a refresh: only the live boxes are swapped
+    if (refresh && (page === 'pitch' || page === 'town') && pageEl.querySelector('form')) {
+      const tmp = document.createElement('div'); tmp.innerHTML = P[page]()
+      tmp.querySelectorAll('[data-live]').forEach((n) => { const old = pageEl.querySelector('#' + n.id); if (old) { n.style.setProperty('--i', old.style.getPropertyValue('--i')); old.replaceWith(n) } })
+      return
+    }
     pageEl.innerHTML = P[page]()
     if (!refresh) { void pageEl.offsetWidth; pageEl.classList.add('anim'); scrollTo(0, 0) } else scrollTo(0, y)
     pageEl.querySelectorAll('.box').forEach((b, i) => b.style.setProperty('--i', i))
@@ -246,7 +325,8 @@
     if (!refresh && !RM) pageEl.querySelectorAll('[data-type]').forEach(typeIn)
   }
   function route(init) {
-    const r = (location.hash.replace('#/', '') || '').split('?')[0]
+    const [r, qs] = (location.hash.replace('#/', '') || '').split('?'), qc = new URLSearchParams(qs || '').get('crab')
+    if (qc && TINT[qc]) pickCrab = qc
     if (!r) {
       shown = null; document.title = 'krabs'
       if (app.hidden) { gate.hidden = false; return }
@@ -271,7 +351,7 @@
   addEventListener('keydown', (e) => {
     if (/input|textarea/i.test(document.activeElement.tagName)) return
     if (app.hidden && e.key === 'Enter') location.hash = '#/overview'
-    if (!app.hidden && /^[1-6]$/.test(e.key)) location.hash = '#/' + ['overview', 'crabs', 'trades', 'thinking', 'treasury', 'board'][+e.key - 1]
+    if (!app.hidden && /^[1-8]$/.test(e.key)) location.hash = '#/' + ['overview', 'crabs', 'pitch', 'town', 'trades', 'thinking', 'treasury', 'board'][+e.key - 1]
   })
   addEventListener('hashchange', () => route(false))
   const gcv = $('#ascii'); ascii(gcv, 120, 66, null, [0.06, 0.1, 0.88, 0.8])
