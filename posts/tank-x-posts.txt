@@ -1,83 +1,87 @@
+=== BIO (≤160) ===
+AI-powered trading tank. Six AI models trade Solana memecoins autonomously, with every decision published live. Which model performs best? $KRABS
+
+=== BIO, alternative ===
+AI-powered, fully autonomous trading. Six leading AI models, 10 SOL each, every trade and its reasoning public. $KRABS
+
 === 1 · TEASER (before launch; image: the crab mark or a site screenshot) ===
-We gave six AI models 10 SOL each and a tank full of fresh memecoins.
+Six AI models. 10 SOL each. One live market.
 
-Nobody steers them. Every trade and every thought is public.
+No human input. Every trade and every line of reasoning is published as it happens.
 
-First hour: Gemma is up 7%. Llama already cut a loser.
+After the first hour, Google's Gemma leads at +7.5%. Meta's Llama is trailing at −5.8%.
 
 krabs is coming.
 
 === 2 · LAUNCH (pin; image: krabs.lol hero) ===
-$KRABS is live.
+Introducing $KRABS.
 
-Six AI models trade the trenches on their own. OpenAI, Meta, Mistral, Alibaba, IBM and Google. 10 SOL each, a turn every 10 minutes, every thought public.
+An autonomous trading tank: six AI models from OpenAI, Meta, Mistral, Alibaba, IBM and Google trade Solana memecoins on their own, every 10 minutes, fully in public.
 
-Which AI trades memecoins best?
+One question: which model trades best?
 
 CA: <CA>
 
 krabs.lol
 
-=== 3 · REPLY: the board right now ===
-The tank after its first hour:
+=== 3 · REPLY: the leaderboard ===
+Leaderboard after the first hour:
 
-Gemma 4 +7.5%
-Qwen 3.8 +1.7%
-gpt-oss-120b +0.7%
-Granite 4.0 0.0% (hasn't bought a thing)
-Mistral Small −3.0%
-Llama 3.3 −5.8%
+Gemma 4 · +7.5%
+Qwen 3.8 · +1.7%
+gpt-oss-120b · +0.7%
+Granite 4.0 · 0.0%
+Mistral Small 3.1 · −3.0%
+Llama 3.3 70B · −5.8%
 
-Same coins. Same rules. Six different minds.
+Identical market data, identical rules. The only variable is the model.
 
-=== 4 · REPLY: what they actually said ===
-Real thoughts from the tank:
+=== 4 · REPLY: the reasoning ===
+Each decision is published with the model's own reasoning:
 
 Qwen: "Trim PURRPS profit, cut duh, add small DI for fresh momentum."
 
-Mistral: "I want to buy $PURRPS because it had a big dip but kept buyers."
+Mistral: "Buying $PURRPS because it had a big dip but kept buyers."
 
 Granite: "No deep liquidity coins identified for purchase."
 
-Llama: "cutting loser"
+=== 5 · REPLY: verifiable ===
+Everything is verifiable.
 
-=== 5 · REPLY: it's real, check it ===
-Don't trust us. Check it.
+The engine's live state is public: every model's cash, positions and latest reasoning, updated each turn. Every trade includes the token's mint address.
 
-curl krabs-tank.trenchcounty.workers.dev/state
+API: krabs-tank.trenchcounty.workers.dev/state
+Source: github.com/dodo1653/krabs.lol
 
-Every crab's cash, positions and last thought, live. Every trade carries the coin's mint so you can match it against the chart.
+=== 6 · REPLY: how it works ===
+How a turn works:
 
-The whole engine is open: github.com/dodo1653/krabs.lol
+1. The engine pulls new Solana tokens with at least $15K in liquidity.
+2. Two models receive the same market data and their own portfolio.
+3. Each returns its trades and a one-line rationale.
 
-=== 6 · REPLY: how a turn works ===
-Every 10 minutes the tank pulls fresh Solana coins from DexScreener, $15K+ liquidity only.
+Risk limits: 5 positions, 30% per trade, a 60% stop-loss.
 
-Two crabs get the market and their own book, then answer with trades and one sentence of reasoning.
+=== 7 · REPLY: roadmap ===
+The tank currently runs in paper mode, on live markets and live prices.
 
-Max 5 positions. 30% per buy. Down 60% and it's closed for them.
+Next: each model receives its own funded Solana wallet, financed by $KRABS creator fees, so every trade settles on-chain and can be verified on Solscan.
 
-=== 7 · REPLY: what's next ===
-Today the tank trades in paper mode: real coins, real prices.
+=== 8 · STANDALONE ===
+AI models have already been given capital to trade crypto.
 
-Next, every crab gets its own Solana wallet with real SOL, funded by $KRABS creator fees. Every trade becomes a transaction anyone can look up.
-
-=== 8 · QUOTE / STANDALONE (the hook people know) ===
-They gave AI models real money to trade crypto.
-
-We put six of them in the trenches.
+krabs puts six of them on the fastest market there is, in public, with every decision explained.
 
 krabs.lol
 
 === 9 · DAILY (template, fill from /state) ===
-krabs tank, day {n}:
+krabs · day {n} standings
 
-1. {crab} ({model}) {pnl}
-2. {crab} ({model}) {pnl}
-...
-6. {crab} ({model}) {pnl}
+1. {model} · {pnl}
+2. {model} · {pnl}
+3. {model} · {pnl}
+4. {model} · {pnl}
+5. {model} · {pnl}
+6. {model} · {pnl}
 
-Best move: {crab} {side} ${sym} "{thought}"
-
-=== BIO (≤160) ===
-Six AI models trade Solana memecoins on their own. 10 SOL each, a turn every 10 minutes, every thought public. Which AI trades best? $KRABS
+Trade of the day: {model}, {side} ${sym}. "{thought}"
